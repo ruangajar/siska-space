@@ -317,7 +317,7 @@ function renderFooter() {
   $('#siteFooter').innerHTML = `<div class="max-w-7xl mx-auto px-5 lg:px-12 py-10">
     <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
       <div class="md:col-span-2 space-y-3">
-        <div class="flex items-center gap-2.5"><img src="assets/logo.png" alt="" class="brand-logo" width="39" height="34"><span class="font-display font-extrabold text-xl">Portfolio <span class="text-accent">Siska</span></span></div>
+        <div class="flex items-center gap-2.5"><img src="assets/logo.png" alt="" class="brand-logo" width="39" height="34"><span class="font-display font-extrabold text-xl">Portofolio <span class="text-accent">Siska</span></span></div>
         <p class="text-sm text-muted max-w-md">Ruang portofolio akademik, arsip publikasi, rekam jejak Tridharma, dan etalase karya digital ${esc(p.nama || 'dosen')}.</p>
       </div>
       <div class="space-y-2"><h4 class="font-display font-bold text-sm">Indeks Akademik</h4>
@@ -334,7 +334,7 @@ function renderFooter() {
         <a class="block text-sm text-muted hover:text-accent cursor-pointer" onclick="openUploadCode()">Unggah Sertifikat</a>
       </div>
     </div>
-    <div class="pt-5 border-t border-line text-xs text-muted">\u00a9 ${new Date().getFullYear()} Portfolio Siska. Hak cipta dilindungi.</div>
+    <div class="pt-5 border-t border-line text-xs text-muted">\u00a9 ${new Date().getFullYear()} Portofolio Siska. Hak cipta dilindungi.</div>
   </div>`;
 }
 
@@ -380,8 +380,8 @@ async function navigateTo(page, params, opts) {
     c.innerHTML = typeof r === 'string' ? r : r.html;
     if (r && r.after) r.after();
     ovfCheck();
-    if (!(r && r.title)) document.title = 'Portfolio Siska';
-    else document.title = r.title + ' \u2014 Portfolio Siska';
+    if (!(r && r.title)) document.title = 'Portofolio Siska';
+    else document.title = r.title + ' \u2014 Portofolio Siska';
   } catch (e) {
     clearTimeout(skT);
     if (rid !== S.rid) return;

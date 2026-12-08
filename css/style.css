@@ -35,6 +35,9 @@ body { margin: 0; background: var(--bg); color: var(--text); transition: backgro
 /* -- Loading -- */
 .loading-overlay { position: fixed; inset: 0; z-index: 9999; background: #0A0A0A; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity .3s; }
 .ld-logo { animation: ldPulse 1.8s ease-in-out infinite; filter: drop-shadow(0 8px 24px rgba(190,245,0,.18)); }
+.brand-logo { height: 34px; width: auto; display: block; flex: none; }
+[data-theme="dark"] .brand-logo { background: #fff; border-radius: 8px; padding: 3px; height: 38px; }
+.ld-logo-img { height: 72px; width: auto; background: #fff; border-radius: 16px; padding: 8px; box-sizing: content-box; }
 .ld-word { margin-top: 18px; font: 800 24px/1 'Plus Jakarta Sans', Arial, sans-serif; letter-spacing: -.02em; color: #fff; }
 .ld-word span { color: #BEF500; }
 .ld-sub { margin-top: 7px; font: 600 10px/1 'Plus Jakarta Sans', Arial, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #6b7280; }

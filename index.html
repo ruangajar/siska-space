@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Siska Space - Portofolio Dosen</title>
-  <meta name="description" content="Portofolio dosen: rekam jejak publikasi, penelitian, pengabdian, pelatihan, toko karya, dan blog.">
+  <title>Portfolio Siska</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta name="description" content="Portfolio Siska: rekam jejak publikasi, penelitian, pengabdian, pelatihan, toko karya, dan blog.">
 
   <!-- Font: Plus Jakarta Sans (judul/metrik) + Inter (isi) + Material Symbols (ikon) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,11 +51,8 @@
 
   <!-- Overlay awal -->
   <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite">
-    <svg class="ld-logo" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
-      <rect width="64" height="64" rx="16" fill="#BEF500"/>
-      <path d="M43 22c-1.5-5-7.5-7.5-13-6-6 1.7-8 8-3 11.2 4 2.6 10 2.4 13 6.2 3.2 4-1 9.6-8 10.2-5.6.5-10-1.6-11.7-6" fill="none" stroke="#151F00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <div class="ld-word">siska<span>.space</span></div>
+    <img class="ld-logo ld-logo-img" src="assets/logo.png" alt="" width="84" height="72">
+    <div class="ld-word">Portfolio<span> Siska</span></div>
     <div class="ld-track" aria-hidden="true"><div id="ldBar" class="ld-bar"></div></div>
     <div class="ld-row"><p id="ldMsg" class="ld-msg">Menyiapkan tampilan&#8230;</p><span id="ldPct" class="ld-pct">0%</span></div>
   </div>
@@ -108,8 +108,9 @@
   <!-- Header tetap (blur) -->
   <header class="site-header">
     <div class="max-w-7xl mx-auto h-16 px-5 lg:px-12 flex items-center justify-between gap-4">
-      <a href="javascript:void(0)" onclick="navigateTo('beranda')" class="flex flex-col leading-none">
-        <span class="font-display font-extrabold text-xl tracking-tight text-ink">siska<span class="text-accent">.space</span></span>
+      <a href="javascript:void(0)" onclick="navigateTo('beranda')" class="flex items-center gap-2.5 leading-none" aria-label="Portfolio Siska - ke beranda">
+        <img src="assets/logo.png" alt="" class="brand-logo" width="39" height="34">
+        <span class="font-display font-extrabold text-base sm:text-xl tracking-tight text-ink whitespace-nowrap">Portfolio <span class="text-accent">Siska</span></span>
       </a>
       <nav id="mainNav" class="hidden xl:flex items-center gap-1"></nav>
       <div class="flex items-center gap-2">

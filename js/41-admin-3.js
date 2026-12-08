@@ -24,30 +24,113 @@ function exportLaporan() {
 }
 
 // ── CV otomatis ──
-ROUTES['admin-cv'] = async () => ({
+ROUTES['admin-cv'] = async () => {
+  let st = {}; try { st = await call('adminGetKV', S.token, 'Pengaturan'); } catch (e) { /* tanpa bawaan */ }
+  return ({
   title: 'CV Otomatis',
-  html: adminShell('admin-cv', 'CV Otomatis', `<div class="card p-6 max-w-2xl"><p class="text-sm text-soft mb-5">CV dibuat dari data Siska Space saja: profil, pendidikan, bidang keahlian, publikasi, dan kegiatan Tridharma yang berstatus tampil. Bagian yang kosong tidak ditampilkan.</p>
+  html: adminShell('admin-cv', 'CV Otomatis', `<div class="card p-6 max-w-2xl"><p class="text-sm text-soft mb-5">CV dibuat dari data Siska Space saja: profil, pendidikan, bidang keahlian, publikasi, dan kegiatan Tridharma yang berstatus tampil. Bagian yang kosong tidak ditampilkan. Atur bagian, rentang tahun, jumlah item, atau pilih item satu per satu supaya CV tidak terlalu panjang.</p>
     <form id="cvForm" class="space-y-5">
       <div><div class="lbl">Gaya</div><div class="grid grid-cols-2 gap-3"><label class="card p-4 cursor-pointer"><input type="radio" name="gaya" value="modern" checked style="accent-color:#BEF500"> <b>CV Modern</b><p class="help">Sidebar kuning, foto, kontak dan keahlian di samping. Cocok untuk portofolio dan kolaborasi.</p></label><label class="card p-4 cursor-pointer"><input type="radio" name="gaya" value="ats" style="accent-color:#BEF500"> <b>CV ATS</b><p class="help">Hitam putih, satu kolom, teks murni. Aman dibaca sistem ATS dan cocok untuk lamaran, CPNS, atau kenaikan jabatan.</p></label></div></div>
       <div><div class="lbl">Format</div><div class="space-y-1 text-sm"><label class="block"><input type="radio" name="format" value="pdf" checked style="accent-color:#BEF500"> PDF, desain lengkap (dicetak dari browser)</label><label class="block"><input type="radio" name="format" value="docx" style="accent-color:#BEF500"> Word (.docx), tata letak sederhana yang bisa diedit</label></div></div>
       <div><label class="text-sm"><input type="checkbox" name="foto" checked style="accent-color:#BEF500"> Sertakan foto profil <span class="help">(PDF saja; untuk CV ATS biasanya dimatikan)</span></label></div>
-      <div class="grid grid-cols-2 gap-3"><div><label class="lbl">Dari tahun</label><input class="fld" type="number" name="dari" placeholder="mis. 2020"></div><div><label class="lbl">Sampai tahun</label><input class="fld" type="number" name="sampai" placeholder="mis. 2026"></div></div>
-      <div><div class="lbl">Bagian yang disertakan</div><div class="grid grid-cols-2 gap-2 text-sm">${['Publikasi', 'Penelitian', 'Pengabdian', 'Pelatihan', 'Penjurian', 'Narasumber-Seminar'].map(s => `<label><input type="checkbox" name="sec" value="${s}" checked style="accent-color:#BEF500"> ${s.replace('-', ' / ')}</label>`).join('')}</div></div>
-      <button class="btn btn-lime" type="submit">${icon('badge')} Buat CV</button><p class="help">PDF: pratinjau terbuka, lalu klik Cetak / Simpan PDF. Word: proses ±10–30 detik.</p><div id="cvOut"></div></form></div>`),
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div><label class="lbl">Dari tahun</label><input class="fld" type="number" name="dari" placeholder="mis. 2020"></div><div><label class="lbl">Sampai tahun</label><input class="fld" type="number" name="sampai" placeholder="mis. 2026"></div><div><label class="lbl">Maks. item per bagian</label><input class="fld" type="number" min="1" name="maks" placeholder="kosong = semua"></div></div>
+      <p class="help -mt-3">Rentang tahun berlaku untuk publikasi dan kegiatan. Jika "maks. item" diisi, yang diambil adalah yang terbaru di tiap bagian.</p>
+      <div><div class="lbl">Bagian yang disertakan</div><div class="grid grid-cols-2 gap-2 text-sm">${[['Profil', 'Profil singkat'], ['Pendidikan', 'Pendidikan'], ['Keahlian', 'Bidang keahlian'], ['Publikasi', 'Publikasi'], ['Penelitian', 'Penelitian'], ['Pengabdian', 'Pengabdian'], ['Pelatihan', 'Pelatihan'], ['Penjurian', 'Penjurian'], ['Narasumber-Seminar', 'Narasumber / Seminar']].map(s => `<label><input type="checkbox" name="sec" value="${s[0]}" checked style="accent-color:#BEF500"> ${s[1]}</label>`).join('')}</div></div>
+      <div><button type="button" class="btn btn-ghost btn-sm" id="cvPick">${icon('checklist')} Pilih item satu per satu</button><div id="cvPickBox" class="hidden mt-3 card p-4" style="max-height:380px;overflow:auto"></div><p class="help mt-1">Hilangkan centang pada item yang tidak ingin masuk CV. Item yang disembunyikan di situs memang tidak pernah ikut.</p></div>
+      <button class="btn btn-lime" type="submit">${icon('badge')} Buat CV</button><p class="help">PDF: pratinjau terbuka, lalu klik Cetak / Simpan PDF. Word: proses ±10–30 detik.</p><div id="cvOut"></div>
+      <div class="card p-4" style="border-style:dashed"><div class="lbl">CV untuk pengunjung (tombol "Unduh CV")</div><p class="help mb-3" id="cvPreStat"></p><div class="flex flex-wrap gap-2"><button type="button" class="btn btn-ghost btn-sm" id="cvPreSave">Simpan pilihan ini sebagai bawaan CV publik</button><button type="button" class="btn btn-ghost btn-sm" id="cvPreDel">Kembalikan ke semua data</button></div></div></form></div>`),
   after() {
     const f = $('#cvForm');
+    const SEC_ALL = ['Publikasi', 'Penelitian', 'Pengabdian', 'Pelatihan', 'Penjurian', 'Narasumber-Seminar'];
+    const KAT = ['Penelitian', 'Pengabdian', 'Pelatihan', 'Penjurian', 'Narasumber-Seminar'];
+    let list = null;      // daftar item (untuk pilihan manual), dimuat saat dibuka
+    let pre = {}; try { pre = JSON.parse(st.cv_preset || '{}') || {}; } catch (e) { pre = {}; }
+    let preEx = Array.isArray(pre.exclude) ? pre.exclude.slice() : [];
+    let hasPre = !!(st.cv_preset && st.cv_preset !== '{}');
     $$('[name=gaya]', f).forEach(r => r.onchange = () => { f.foto.checked = r.value === 'modern'; });
+
+    const collect = () => {
+      const secs = $$('[name=sec]:checked', f).map(x => x.value);
+      return {
+        dari: f.dari.value, sampai: f.sampai.value, maks: f.maks.value,
+        sections: secs.filter(x => SEC_ALL.indexOf(x) >= 0),
+        profil: secs.indexOf('Profil') >= 0, pendidikan: secs.indexOf('Pendidikan') >= 0, keahlian: secs.indexOf('Keahlian') >= 0,
+        exclude: list ? $$('[name=cvitem]', f).filter(x => !x.checked).map(x => x.value) : preEx
+      };
+    };
+    const ringkas = p => {
+      const x = [];
+      if (p.dari || p.sampai) x.push('tahun ' + (p.dari || '...') + '-' + (p.sampai || '...'));
+      if (p.maks) x.push('maks. ' + p.maks + ' item per bagian');
+      const off = [p.profil === false ? 'profil' : '', p.pendidikan === false ? 'pendidikan' : '', p.keahlian === false ? 'keahlian' : ''].concat(SEC_ALL.filter(k => p.sections && p.sections.indexOf(k) < 0)).filter(Boolean);
+      if (off.length) x.push('tanpa ' + off.join(', '));
+      if (p.exclude && p.exclude.length) x.push(p.exclude.length + ' item dikecualikan');
+      return x.length ? x.join('; ') : 'semua data';
+    };
+    const statPre = () => { $('#cvPreStat').textContent = hasPre ? 'Pengunjung mengunduh CV dengan bawaan Anda: ' + ringkas(pre) + '.' : 'Saat ini CV pengunjung memuat semua data yang tampil di situs.'; };
+    const apply = p => {
+      f.dari.value = p.dari || ''; f.sampai.value = p.sampai || ''; f.maks.value = p.maks || '';
+      $$('[name=sec]', f).forEach(x => {
+        if (x.value === 'Profil') x.checked = p.profil !== false;
+        else if (x.value === 'Pendidikan') x.checked = p.pendidikan !== false;
+        else if (x.value === 'Keahlian') x.checked = p.keahlian !== false;
+        else x.checked = !p.sections || p.sections.indexOf(x.value) >= 0;
+      });
+    };
+    if (hasPre) apply(pre);
+    statPre();
+
+    const box = $('#cvPickBox');
+    const renderList = () => {
+      const ex = {}; (list ? preEx : []).forEach(id => { ex[id] = 1; });
+      const G = [['Publikasi', list.publikasi]].concat(KAT.map(k => [k.replace('-', ' / '), list.kegiatan.filter(x => x.kategori === k)])).filter(g => g[1].length);
+      box.innerHTML = G.length ? G.map(g => `<div class="mb-4" data-grp><div class="flex items-center justify-between mb-1"><b class="text-sm">${esc(g[0])} <span class="text-muted font-normal">(${g[1].length})</span></b><span class="text-xs"><a href="javascript:void(0)" data-v="1" style="text-decoration:underline">Pilih semua</a> &middot; <a href="javascript:void(0)" data-v="0" style="text-decoration:underline">Kosongkan</a></span></div>${g[1].map(x => `<label class="flex gap-2 items-start text-sm py-1"><input type="checkbox" name="cvitem" value="${esc(x.id)}" ${ex[x.id] ? '' : 'checked'} style="accent-color:#BEF500;margin-top:3px"><span><b>${esc(x.tahun)}</b> ${esc(x.judul)}</span></label>`).join('')}</div>`).join('') : '<p class="text-sm text-muted">Belum ada data yang tampil.</p>';
+    };
+    box.onclick = e => {
+      const a = e.target.closest('a[data-v]'); if (!a) return;
+      $$('input[name=cvitem]', a.closest('[data-grp]')).forEach(c => { c.checked = a.dataset.v === '1'; });
+    };
+    const openPick = async () => {
+      if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      if (!list) {
+        box.innerHTML = '<p class="text-sm text-muted">Memuat daftar&hellip;</p>';
+        try { list = await call('adminCvData', S.token, { sections: SEC_ALL }); renderList(); }
+        catch (er) { list = null; box.classList.add('hidden'); toast('Gagal', er.message, 'bad'); }
+      }
+    };
+    $('#cvPick').onclick = openPick;
+    if (preEx.length) openPick();
+
+    $('#cvPreSave').onclick = async () => {
+      const b = $('#cvPreSave'), o = collect(); busy(b, true, 'Menyimpan\u2026');
+      try {
+        await call('adminSaveKV', S.token, 'Pengaturan', { cv_preset: JSON.stringify(o) });
+        pre = o; preEx = o.exclude.slice(); hasPre = true; st.cv_preset = JSON.stringify(o); statPre();
+        toast('Tersimpan', 'CV yang diunduh pengunjung kini memakai pilihan ini.', 'ok');
+      } catch (er) { toast('Gagal', er.message, 'bad'); } finally { busy(b, false); }
+    };
+    $('#cvPreDel').onclick = async () => {
+      const b = $('#cvPreDel'); busy(b, true, 'Menyimpan\u2026');
+      try {
+        await call('adminSaveKV', S.token, 'Pengaturan', { cv_preset: '' });
+        pre = {}; preEx = []; hasPre = false; st.cv_preset = ''; statPre();
+        toast('Dikembalikan', 'CV pengunjung memuat semua data yang tampil.', 'ok');
+      } catch (er) { toast('Gagal', er.message, 'bad'); } finally { busy(b, false); }
+    };
+
     f.onsubmit = async e => {
       e.preventDefault();
       const g = n => ($(`[name=${n}]:checked`, f) || {}).value;
-      const secs = $$('[name=sec]:checked', f).map(x => x.value);
-      const b = $('button[type=submit]', f); busy(b, true, 'Membuat CV…');
+      const o = collect();
+      const b = $('button[type=submit]', f); busy(b, true, 'Membuat CV\u2026');
       try {
         if (g('format') === 'pdf') {
-          const d = await call('adminCvData', S.token, { dari: f.dari.value, sampai: f.sampai.value, foto: f.foto.checked });
-          cvOpen(d, g('gaya'), secs);
+          const d = await call('adminCvData', S.token, Object.assign({}, o, { foto: f.foto.checked }));
+          cvOpen(d, g('gaya'), SEC_ALL);
+          toast('CV siap', d.publikasi.length + ' publikasi, ' + d.kegiatan.length + ' kegiatan', 'ok');
         } else {
-          const r = await call('adminGenerateCv', S.token, { gaya: g('gaya') === 'ats' ? 'formal' : 'modern', format: 'docx', dari: f.dari.value, sampai: f.sampai.value, sections: secs });
+          const r = await call('adminGenerateCv', S.token, Object.assign({}, o, { gaya: g('gaya') === 'ats' ? 'formal' : 'modern', format: 'docx' }));
           const url = downloadB64(r.name, r.mime, r.data);
           $('#cvOut').innerHTML = `<div class="card p-4 mt-3 flex items-center justify-between gap-3"><span class="text-sm">${icon('check_circle')} ${esc(r.name)}</span><a class="btn btn-ghost btn-sm" href="${url}" download="${esc(r.name)}">Unduh manual</a></div>`;
           toast('CV siap', r.name, 'ok');
@@ -55,7 +138,8 @@ ROUTES['admin-cv'] = async () => ({
       } catch (er) { toast('Gagal', er.message, 'bad'); } finally { busy(b, false); }
     };
   }
-});
+  });
+};
 
 
 // ── Profil & pengaturan ──

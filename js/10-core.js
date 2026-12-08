@@ -379,7 +379,7 @@ async function navigateTo(page, params, opts) {
     if (rid !== S.rid) return;
     c.innerHTML = typeof r === 'string' ? r : r.html;
     if (r && r.after) r.after();
-    ovfCheck();
+    // ovfCheck();  (bilah diagnostik dimatikan)
     if (!(r && r.title)) document.title = 'Portofolio Siska';
     else document.title = r.title + ' \u2014 Portofolio Siska';
   } catch (e) {

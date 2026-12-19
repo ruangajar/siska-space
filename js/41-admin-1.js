@@ -3,7 +3,7 @@ window.__B=(window.__B||'')+'4,';
 // ════════════════════════════════════════════════════════
 // 7. PANEL ADMIN
 // ════════════════════════════════════════════════════════
-const ADM = [['admin', 'Ringkasan', 'dashboard'], ['admin-moderasi', 'Moderasi', 'verified'], ['admin-pesan', 'Pesan', 'inbox'], ['admin-link', 'Link Unggah', 'link'], ['admin-tridharma', 'Tridharma', 'school'], ['admin-publikasi', 'Publikasi', 'menu_book'], ['admin-pengajaran', 'Pengajaran', 'cast_for_education'], ['admin-topik', 'Topik Pembicara', 'record_voice_over'], ['admin-penghargaan', 'Penghargaan', 'workspace_premium'], ['admin-galeri', 'Galeri', 'photo_library'], ['admin-produk', 'Produk', 'storefront'], ['admin-pesanan', 'Pesanan', 'receipt_long'], ['admin-blog', 'Blog', 'edit_note'], ['admin-websaya', 'Web Saya', 'hub'], ['admin-laporan', 'Laporan', 'bar_chart'], ['admin-cv', 'CV', 'badge'], ['admin-profil', 'Profil & Pengaturan', 'settings'], ['admin-akun', 'Akun Admin', 'manage_accounts']];
+const ADM = [['admin', 'Ringkasan', 'dashboard'], ['admin-moderasi', 'Moderasi', 'verified'], ['admin-pesan', 'Pesan', 'inbox'], ['admin-link', 'Link Unggah', 'link'], ['admin-tridharma', 'Tridharma', 'school'], ['admin-publikasi', 'Publikasi', 'menu_book'], ['admin-pengajaran', 'Pengajaran', 'cast_for_education'], ['admin-topik', 'Topik Pembicara', 'record_voice_over'], ['admin-penghargaan', 'Penghargaan', 'workspace_premium'], ['admin-galeri', 'Galeri', 'photo_library'], ['admin-produk', 'Produk', 'storefront'], ['admin-pesanan', 'Pesanan', 'receipt_long'], ['admin-blog', 'Blog', 'edit_note'], ['admin-websaya', 'Portofolio Digital', 'devices'], ['admin-laporan', 'Laporan', 'bar_chart'], ['admin-cv', 'CV', 'badge'], ['admin-profil', 'Profil & Pengaturan', 'settings'], ['admin-akun', 'Akun Admin', 'manage_accounts']];
 function adminShell(active, title, inner, actions) {
   return `<section class="py-8">${wrap(`<div class="admin-nav mb-5">${ADM.map(a => `<button class="chip ${a[0] === active ? 'on' : ''}" onclick="navigateTo('${a[0]}')">${icon(a[2])} ${a[1]}</button>`).join('')}</div>
     <div class="flex items-center justify-between gap-3 mb-6 flex-wrap"><h1 class="font-display font-extrabold text-h1-m">${esc(title)}</h1><div class="flex gap-2 flex-wrap">${actions || ''}</div></div>${inner}`)}</section>`;
@@ -62,8 +62,14 @@ const CRUD = {
     fields: [{ k: 'judul', l: 'Judul tulisan', req: 1 }, { k: 'ringkasan', l: 'Ringkasan / meta description (±150 karakter)', t: 'textarea', help: 'Dipakai sebagai deskripsi di mesin pencari dan kartu blog.' }, { k: 'gambar_sampul', l: 'Gambar sampul', t: 'image', folder: 'blog' }, { k: 'alt_gambar', l: 'Teks alternatif gambar (SEO & aksesibilitas)' }, { k: 'tag', l: 'Tag (pisahkan koma)' }, { k: 'meta_title', l: 'Judul SEO (opsional, ±60 karakter)' }, { k: 'status', l: 'Status', t: 'select', o: ['Draf', 'Terbit'] }, { k: 'isi_html', l: 'Isi tulisan', t: 'html' }]
   },
   Web_Saya: {
-    nav: 'admin-websaya', title: 'Web Saya', cols: [['urutan', '#'], ['nama', 'Nama'], ['url', 'URL'], ['aktif', 'Aktif', 'bool']],
-    fields: [{ k: 'nama', l: 'Nama aplikasi', req: 1 }, { k: 'deskripsi', l: 'Deskripsi singkat', t: 'textarea' }, { k: 'url', l: 'URL (https://…)' }, { k: 'ikon', l: 'Nama ikon Material Symbols (mis. school, hub, fact_check)' }, { k: 'urutan', l: 'Urutan', t: 'number' }, { k: 'aktif', l: 'Tampilkan', t: 'bool' }]
+    nav: 'admin-websaya', title: 'Portofolio Digital (web & aplikasi Android)', cols: [['urutan', '#'], ['nama', 'Nama'], ['jenis', 'Jenis'], ['tahun', 'Tahun'], ['aktif', 'Aktif', 'bool']],
+    fields: [{ k: 'nama', l: 'Nama karya', req: 1 }, { k: 'jenis', l: 'Jenis', t: 'select', o: ['Web', 'Android', 'Lainnya'] },
+      { k: 'deskripsi', l: 'Deskripsi singkat (Indonesia)', t: 'textarea' }, { k: 'deskripsi_en', l: 'Short description (English)', t: 'textarea', help: 'Tampil saat pengunjung memilih bahasa Inggris. Kosong = memakai deskripsi Indonesia.' },
+      { k: 'play_url', l: 'Link Google Play (untuk aplikasi Android)', help: 'Salin dari halaman aplikasi di Play Store, mis. https://play.google.com/store/apps/details?id=nama.paket.app' },
+      { k: 'url', l: 'URL situs / demo (https://…)', help: 'Untuk aplikasi web. Aplikasi Android boleh mengisi keduanya (tombol Google Play + Situs web).' },
+      { k: 'sampul_file_id', l: 'Ikon / gambar karya', t: 'image', help: 'Gambar persegi (ikon aplikasi atau tangkapan layar). Kosong = memakai ikon di bawah.' },
+      { k: 'ikon', l: 'Ikon cadangan (nama Material Symbols, mis. school, hub, fact_check)' }, { k: 'tag', l: 'Teknologi / kata kunci (pisahkan koma)' },
+      { k: 'tahun', l: 'Tahun', t: 'number' }, { k: 'urutan', l: 'Urutan', t: 'number' }, { k: 'aktif', l: 'Tampilkan', t: 'bool' }]
   }
 };
 const CRUDROWS = {};

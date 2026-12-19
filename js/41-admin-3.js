@@ -31,6 +31,7 @@ ROUTES['admin-cv'] = async () => {
   html: adminShell('admin-cv', 'CV Otomatis', `<div class="card p-6 max-w-2xl"><p class="text-sm text-soft mb-5">CV dibuat dari data Siska Space saja: profil, pendidikan, bidang keahlian, publikasi, dan kegiatan Tridharma yang berstatus tampil. Bagian yang kosong tidak ditampilkan. Atur bagian, rentang tahun, jumlah item, atau pilih item satu per satu supaya CV tidak terlalu panjang.</p>
     <form id="cvForm" class="space-y-5">
       <div><div class="lbl">Gaya</div><div class="grid grid-cols-2 gap-3"><label class="card p-4 cursor-pointer"><input type="radio" name="gaya" value="modern" checked style="accent-color:#BEF500"> <b>CV Modern</b><p class="help">Sidebar kuning, foto, kontak dan keahlian di samping. Cocok untuk portofolio dan kolaborasi.</p></label><label class="card p-4 cursor-pointer"><input type="radio" name="gaya" value="ats" style="accent-color:#BEF500"> <b>CV ATS</b><p class="help">Hitam putih, satu kolom, teks murni. Aman dibaca sistem ATS dan cocok untuk lamaran, CPNS, atau kenaikan jabatan.</p></label></div></div>
+      <div><label class="lbl">Bahasa CV</label><select class="fld" name="cvlang" style="max-width:16rem"><option value="id">Bahasa Indonesia</option><option value="en">English</option></select><p class="help">English memakai kolom (English) di Profil bila diisi, dan judul bagian berbahasa Inggris. Judul publikasi dan kegiatan tetap sesuai isian.</p></div>
       <div><div class="lbl">Format</div><div class="space-y-1 text-sm"><label class="block"><input type="radio" name="format" value="pdf" checked style="accent-color:#BEF500"> PDF, desain lengkap (dicetak dari browser)</label><label class="block"><input type="radio" name="format" value="docx" style="accent-color:#BEF500"> Word (.docx), tata letak sederhana yang bisa diedit</label></div></div>
       <div><label class="text-sm"><input type="checkbox" name="foto" checked style="accent-color:#BEF500"> Sertakan foto profil <span class="help">(PDF saja; untuk CV ATS biasanya dimatikan)</span></label></div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div><label class="lbl">Dari tahun</label><input class="fld" type="number" name="dari" placeholder="mis. 2020"></div><div><label class="lbl">Sampai tahun</label><input class="fld" type="number" name="sampai" placeholder="mis. 2026"></div><div><label class="lbl">Maks. item per bagian</label><input class="fld" type="number" min="1" name="maks" placeholder="kosong = semua"></div></div>
@@ -127,10 +128,10 @@ ROUTES['admin-cv'] = async () => {
       try {
         if (g('format') === 'pdf') {
           const d = await call('adminCvData', S.token, Object.assign({}, o, { foto: f.foto.checked }));
-          cvOpen(d, g('gaya'), SEC_ALL);
+          cvOpen(d, g('gaya'), SEC_ALL, f.cvlang.value);
           toast('CV siap', d.publikasi.length + ' publikasi, ' + d.kegiatan.length + ' kegiatan', 'ok');
         } else {
-          const r = await call('adminGenerateCv', S.token, Object.assign({}, o, { gaya: g('gaya') === 'ats' ? 'formal' : 'modern', format: 'docx' }));
+          const r = await call('adminGenerateCv', S.token, Object.assign({}, o, { gaya: g('gaya') === 'ats' ? 'formal' : 'modern', format: 'docx', lang: f.cvlang.value }));
           const url = downloadB64(r.name, r.mime, r.data);
           $('#cvOut').innerHTML = `<div class="card p-4 mt-3 flex items-center justify-between gap-3"><span class="text-sm">${icon('check_circle')} ${esc(r.name)}</span><a class="btn btn-ghost btn-sm" href="${url}" download="${esc(r.name)}">Unduh manual</a></div>`;
           toast('CV siap', r.name, 'ok');
@@ -143,7 +144,7 @@ ROUTES['admin-cv'] = async () => {
 
 
 // ── Profil & pengaturan ──
-const PROFIL_F = [{ k: 'nama', l: 'Nama' }, { k: 'gelar', l: 'Gelar' }, { k: 'jabatan', l: 'Jabatan' }, { k: 'hero_label', l: 'Tulisan di bar hijau pada beranda', help: 'Kosongkan untuk memakai "Jabatan · Afiliasi". Isi untuk mengganti seluruh tulisan, mis. "Dosen, Peneliti & Content Creator".' }, { k: 'afiliasi', l: 'Afiliasi' }, { k: 'nidn', l: 'NIDN' }, { k: 'sinta_id', l: 'SINTA ID' }, { k: 'tagline', l: 'Tagline hero', t: 'textarea' }, { k: 'bio', l: 'Bio singkat', t: 'textarea', rows: 5 }, { k: 'foto_file_id', l: 'Foto profil', t: 'image' }, { k: 'email', l: 'Email publik' }, { k: 'telepon', l: 'Telepon' }, { k: 'scholar_url', l: 'Link Google Scholar' }, { k: 'sinta_url', l: 'Link SINTA' }, { k: 'scopus_url', l: 'Link Scopus' }, { k: 'orcid_url', l: 'Link ORCID' }, { k: 'mulai_mengajar', l: 'Tahun mulai mengajar (untuk hitung masa dedikasi)' }, { k: 'pembicara_intro', l: 'Pengantar halaman Pembicara', t: 'textarea', help: 'Beberapa kalimat tentang pengalaman dan gaya Anda sebagai pembicara. Kosongkan untuk teks bawaan.' }, { k: 'bidang_keahlian', l: 'Bidang keahlian (pisahkan koma)' }, { k: 'lab_nama', l: 'Lab / jabatan tambahan (tampil di kartu foto)' }, { k: 'pendidikan', l: 'Riwayat pendidikan (satu baris per jenjang)', t: 'textarea', rows: 4 }];
+const PROFIL_F = [{ k: 'nama', l: 'Nama' }, { k: 'gelar', l: 'Gelar' }, { k: 'jabatan', l: 'Jabatan' }, { k: 'jabatan_en', l: 'Jabatan (English)', help: 'Contoh: Lecturer & Researcher. Kosong = memakai isian Indonesia saat situs berbahasa Inggris.' }, { k: 'hero_label', l: 'Tulisan di bar hijau pada beranda', help: 'Kosongkan untuk memakai "Jabatan · Afiliasi". Isi untuk mengganti seluruh tulisan, mis. "Dosen, Peneliti & Content Creator".' }, { k: 'afiliasi', l: 'Afiliasi' }, { k: 'nidn', l: 'NIDN' }, { k: 'sinta_id', l: 'SINTA ID' }, { k: 'hero_label_en', l: 'Tulisan di bar hijau (English)' }, { k: 'tagline', l: 'Tagline hero', t: 'textarea' }, { k: 'tagline_en', l: 'Tagline hero (English)', t: 'textarea' }, { k: 'bio', l: 'Bio singkat', t: 'textarea', rows: 5 }, { k: 'bio_en', l: 'Short bio (English)', t: 'textarea', rows: 5 }, { k: 'foto_file_id', l: 'Foto profil', t: 'image' }, { k: 'email', l: 'Email publik' }, { k: 'telepon', l: 'Telepon' }, { k: 'scholar_url', l: 'Link Google Scholar' }, { k: 'sinta_url', l: 'Link SINTA' }, { k: 'scopus_url', l: 'Link Scopus' }, { k: 'orcid_url', l: 'Link ORCID' }, { k: 'mulai_mengajar', l: 'Tahun mulai mengajar (untuk hitung masa dedikasi)' }, { k: 'pembicara_intro', l: 'Pengantar halaman Pembicara', t: 'textarea', help: 'Beberapa kalimat tentang pengalaman dan gaya Anda sebagai pembicara. Kosongkan untuk teks bawaan.' }, { k: 'bidang_keahlian', l: 'Bidang keahlian (pisahkan koma)' }, { k: 'bidang_keahlian_en', l: 'Areas of expertise (English, separate with commas)' }, { k: 'pembicara_intro_en', l: 'Pengantar halaman Pembicara (English)', t: 'textarea' }, { k: 'lab_nama', l: 'Lab / jabatan tambahan (tampil di kartu foto)' }, { k: 'pendidikan', l: 'Riwayat pendidikan (satu baris per jenjang)', t: 'textarea', rows: 4 }, { k: 'pendidikan_en', l: 'Education (English, one line per degree)', t: 'textarea', rows: 4 }];
 const SET_F = [{ k: 'nama_situs', l: 'Nama situs' }, { k: 'cv_publik', l: 'Tampilkan tombol "Unduh CV" untuk pengunjung', t: 'bool' }, { k: 'situs_url', l: 'Alamat situs (dicantumkan di CV)', help: 'Contoh: https://siska.vercel.app. Kosongkan jika tidak ingin dicantumkan.' }, { k: 'admin_email', l: 'Email admin (untuk login Panel Admin)', help: 'Hati-hati: jika salah ketik, Anda tidak bisa masuk sebagai admin. Perbaiki lewat sheet "Pengaturan" bila perlu.' }, { k: 'email_kontak', l: 'Email kontak publik' }, { k: 'max_upload_mb', l: 'Batas ukuran unggah sertifikat (MB)', t: 'number' }, { k: 'pesanan_kedaluwarsa_jam', l: 'Pesanan kedaluwarsa setelah (jam)', t: 'number' }, { k: 'openalex_api_key', l: 'API key OpenAlex (gratis, untuk impor publikasi)', help: 'Daftar gratis di openalex.org, lalu salin kunci dari Settings > API key. Diperlukan jika impor OpenAlex ditolak (kode 429).' }, { k: 'bank_info', l: 'Info rekening pembayaran', t: 'textarea', rows: 3 }, { k: 'qris_file_id', l: 'Gambar QRIS (opsional)', t: 'image' }];
 ROUTES['admin-profil'] = async () => {
   const [pr, st] = await Promise.all([call('adminGetKV', S.token, 'Profil'), call('adminGetKV', S.token, 'Pengaturan')]);
@@ -313,8 +314,17 @@ const CV_ICONS = {
 const cvShort = u => String(u || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '');
 const cvList = s => String(s || '').split(/[\n;,]+/).map(x => x.trim()).filter(Boolean);
 
-function cvModel(d, secs) {
-  const p = d.profil || {};
+const CV_TXT = {
+  id: { kontak: 'Kontak', keahlian: 'Keahlian', profil: 'Profil', pend: 'Pendidikan', tentang: 'Tentang Saya', pub: 'Publikasi Ilmiah', foto: 'Foto profil',
+    kat: { 'Penelitian': 'Penelitian', 'Pengabdian': 'Pengabdian kepada Masyarakat', 'Pelatihan': 'Pelatihan & Pengembangan Diri', 'Penjurian': 'Penjurian', 'Narasumber-Seminar': 'Narasumber & Seminar' } },
+  en: { kontak: 'Contact', keahlian: 'Skills', profil: 'Profile', pend: 'Education', tentang: 'About Me', pub: 'Publications', foto: 'Profile photo',
+    kat: { 'Penelitian': 'Research', 'Pengabdian': 'Community Service', 'Pelatihan': 'Training & Professional Development', 'Penjurian': 'Judging & Reviewing', 'Narasumber-Seminar': 'Invited Speaker & Seminars' } }
+};
+function cvModel(d, secs, lang) {
+  const en = lang === 'en', X = CV_TXT[en ? 'en' : 'id'];
+  const p0 = d.profil || {};
+  const p = Object.assign({}, p0);
+  if (en) ['jabatan', 'bio', 'bidang_keahlian', 'pendidikan'].forEach(k => { if (String(p0[k + '_en'] || '').trim()) p[k] = p0[k + '_en']; });
   const nama = (p.nama || '') + (p.gelar ? ', ' + p.gelar : '');
   const kontak = [];
   if (p.email) kontak.push(['mail', p.email]);
@@ -325,38 +335,38 @@ function cvModel(d, secs) {
   [p.scholar_url, p.sinta_url, p.scopus_url, p.orcid_url].filter(Boolean).forEach(u => kontak.push(['globe', cvShort(u)]));
   const sections = [];
   if (secs.indexOf('Publikasi') >= 0 && (d.publikasi || []).length) {
-    sections.push({ judul: 'Publikasi Ilmiah', items: d.publikasi.map(r => ({ t: r.tahun, m: r.judul, s: [r.penulis, r.nama_venue, r.indeksasi, r.doi_atau_url].filter(Boolean).join(' · ') })) });
+    sections.push({ judul: X.pub, items: d.publikasi.map(r => ({ t: r.tahun, m: r.judul, s: [r.penulis, r.nama_venue, r.indeksasi, r.doi_atau_url].filter(Boolean).join(' · ') })) });
   }
-  [['Penelitian', 'Penelitian'], ['Pengabdian', 'Pengabdian kepada Masyarakat'], ['Pelatihan', 'Pelatihan & Pengembangan Diri'], ['Penjurian', 'Penjurian'], ['Narasumber-Seminar', 'Narasumber & Seminar']].forEach(k => {
+  ['Penelitian', 'Pengabdian', 'Pelatihan', 'Penjurian', 'Narasumber-Seminar'].map(x => [x, X.kat[x]]).forEach(k => {
     if (secs.indexOf(k[0]) < 0) return;
     const rows = (d.kegiatan || []).filter(r => r.kategori === k[0]);
     if (rows.length) sections.push({ judul: k[1], items: rows.map(r => ({ t: r.tahun, m: r.judul, s: [r.peran, r.penyelenggara].filter(Boolean).join(' · ') })) });
   });
   const ini = String(p.nama || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
-  return { nama, role: [p.jabatan, p.afiliasi].filter(Boolean).join(' · '), kontak, skills: cvList(p.bidang_keahlian), pend: String(p.pendidikan || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean), bio: p.bio || '', sections, foto: d.foto || '', ini };
+  return { X, nama, role: [p.jabatan, p.afiliasi].filter(Boolean).join(' · '), kontak, skills: cvList(p.bidang_keahlian), pend: String(p.pendidikan || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean), bio: p.bio || '', sections, foto: d.foto || '', ini };
 }
 
 function cvBuildModern(m) {
   const ent = it => `<div class="e">${it.t ? `<div class="t">${esc(it.t)}</div>` : ''}<div class="m">${esc(it.m)}</div>${it.s ? `<div class="s">${esc(it.s)}</div>` : ''}</div>`;
   const body = [];
-  if (m.bio) body.push(`<h2>Profil</h2><p class="bio">${esc(m.bio)}</p>`);
-  if (m.pend.length) body.push(`<h2>Pendidikan</h2>${m.pend.map(l => `<div class="e"><div class="m">${esc(l)}</div></div>`).join('')}`);
+  if (m.bio) body.push(`<h2>${esc(m.X.profil)}</h2><p class="bio">${esc(m.bio)}</p>`);
+  if (m.pend.length) body.push(`<h2>${esc(m.X.pend)}</h2>${m.pend.map(l => `<div class="e"><div class="m">${esc(l)}</div></div>`).join('')}`);
   m.sections.forEach(s => body.push(`<h2>${esc(s.judul)}</h2>${s.items.map(ent).join('')}`));
   return `<div class="bgside"></div><div class="decob"></div><div class="decor1"></div><div class="decor3"></div><div class="decor2"></div>
   <div class="topshape"></div><div class="topline"></div>
-  <div class="photo">${m.foto ? `<img src="${m.foto}" alt="Foto profil">` : `<b>${esc(m.ini)}</b>`}</div>
+  <div class="photo">${m.foto ? `<img src="${m.foto}" alt="${esc(m.X.foto)}">` : `<b>${esc(m.ini)}</b>`}</div>
   <div class="head"><div class="n">${esc(m.nama)}</div>${m.role ? `<div class="r">${esc(m.role)}</div>` : ''}</div><div class="headline"></div>
-  <div class="side">${m.kontak.length ? `<h3>Kontak</h3>${m.kontak.map(k => `<div class="ct">${CV_ICONS[k[0]]}<span>${esc(k[1])}</span></div>`).join('')}` : ''}
-    ${m.skills.length ? `<div class="sk"><h3>Keahlian</h3><ul>${m.skills.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}</div>
+  <div class="side">${m.kontak.length ? `<h3>${esc(m.X.kontak)}</h3>${m.kontak.map(k => `<div class="ct">${CV_ICONS[k[0]]}<span>${esc(k[1])}</span></div>`).join('')}` : ''}
+    ${m.skills.length ? `<div class="sk"><h3>${esc(m.X.keahlian)}</h3><ul>${m.skills.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}</div>
   <div class="main"><table><thead><tr><td><div style="height:12mm"></div></td></tr></thead><tfoot><tr><td><div style="height:12mm"></div></td></tr></tfoot><tbody><tr><td><div class="gap"></div>${body.join('')}</td></tr></tbody></table></div>`;
 }
 
 function cvBuildAts(m) {
   const ent = it => `<li>${it.t ? `<span class="t">${esc(it.t)}</span> — ` : ''}<span class="t">${esc(it.m)}</span>${it.s ? `<div class="s">${esc(it.s)}</div>` : ''}</li>`;
-  const out = [`<div class="hd">${m.foto ? `<img src="${m.foto}" alt="Foto profil">` : ''}<div class="t"><div class="n">${esc(m.nama)}</div>${m.role ? `<div class="r">${esc(m.role)}</div>` : ''}${m.kontak.length ? `<div class="k">${m.kontak.map(k => esc(k[1])).join(' &nbsp;|&nbsp; ')}</div>` : ''}</div></div>`];
-  if (m.bio) out.push(`<h2>Tentang Saya</h2><p>${esc(m.bio)}</p>`);
-  if (m.pend.length) out.push(`<h2>Pendidikan</h2><ul>${m.pend.map(l => `<li><span class="t">${esc(l)}</span></li>`).join('')}</ul>`);
-  if (m.skills.length) out.push(`<h2>Keahlian</h2><ul class="sk">${m.skills.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`);
+  const out = [`<div class="hd">${m.foto ? `<img src="${m.foto}" alt="${esc(m.X.foto)}">` : ''}<div class="t"><div class="n">${esc(m.nama)}</div>${m.role ? `<div class="r">${esc(m.role)}</div>` : ''}${m.kontak.length ? `<div class="k">${m.kontak.map(k => esc(k[1])).join(' &nbsp;|&nbsp; ')}</div>` : ''}</div></div>`];
+  if (m.bio) out.push(`<h2>${esc(m.X.tentang)}</h2><p>${esc(m.bio)}</p>`);
+  if (m.pend.length) out.push(`<h2>${esc(m.X.pend)}</h2><ul>${m.pend.map(l => `<li><span class="t">${esc(l)}</span></li>`).join('')}</ul>`);
+  if (m.skills.length) out.push(`<h2>${esc(m.X.keahlian)}</h2><ul class="sk">${m.skills.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`);
   m.sections.forEach(s => out.push(`<h2>${esc(s.judul)}</h2><ul>${s.items.map(ent).join('')}</ul>`));
   return out.join('');
 }
@@ -365,14 +375,14 @@ function cvClose() {
   const o = document.getElementById('cvOverlay'); if (o) o.remove();
   document.body.classList.remove('cv-open');
 }
-function cvOpen(d, gaya, secs) {
-  const m = cvModel(d, secs);
+function cvOpen(d, gaya, secs, lang) {
+  const m = cvModel(d, secs, lang);
   cvClose();
   const modern = gaya !== 'ats';
   const ov = document.createElement('div'); ov.id = 'cvOverlay';
   ov.innerHTML = `<style>${CV_CSS}</style><style>@page{size:A4;margin:${modern ? '0' : '14mm 16mm'}}</style>
     <div class="cvbar"><small>Pratinjau tampil sebagai satu lembar panjang; pembagian halaman terlihat saat dicetak. Di jendela cetak pilih tujuan <b>Simpan sebagai PDF</b>, margin <b>Tidak ada</b>/Default, dan centang <b>Grafik latar belakang</b>.</small><span style="display:flex;gap:8px"><button class="cvb1" id="cvPrint" type="button">Cetak / Simpan PDF</button><button class="cvb2" id="cvX" type="button">Tutup</button></span></div>
-    <div class="cvstage"><div class="cvsheet ${modern ? 'cv-modern' : 'cv-ats'}" id="cvSheet">${modern ? cvBuildModern(m) : cvBuildAts(m)}</div></div>`;
+    <div class="cvstage" data-nt><div class="cvsheet ${modern ? 'cv-modern' : 'cv-ats'}" id="cvSheet">${modern ? cvBuildModern(m) : cvBuildAts(m)}</div></div>`;
   document.body.appendChild(ov); document.body.classList.add('cv-open');
   const sh = document.getElementById('cvSheet');
   const fit = () => { const w = ov.clientWidth - 20; sh.style.zoom = w < 794 ? (w / 794).toFixed(3) : 1; };

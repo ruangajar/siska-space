@@ -13,17 +13,18 @@ window.__B=(window.__B||'')+'1,';
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmtRp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+const fmtRp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');   // rupiah tetap berformat Indonesia
 const icon = n => `<span class="material-symbols-outlined">${n}</span>`;
 const imgUrl = (id, w) => id ? `https:\/\/drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w || 900}` : '';
 const safeUrl = u => /^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '';
 const fmtTgl = iso => {
   if (!iso) return '';
   const d = new Date(iso);
-  return isNaN(d) ? String(iso) : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  return isNaN(d) ? String(iso) : d.toLocaleDateString(LANG === 'en' ? 'en-GB' : 'id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 };
 const uniq = a => Array.from(new Set(a.filter(x => x !== '' && x != null)));
 
+let LANG = 'id';   // bahasa tampilan situs publik: 'id' | 'en' (diatur di 15-i18n.js)
 const S = { token: null, role: null, email: null, page: null, params: {}, rid: 0, pubCache: {}, profil: null, theme: 'light', onLeave: null };
 
 function saveSess() { try { sessionStorage.setItem('ss_sess', JSON.stringify({ t: S.token, r: S.role, e: S.email })); } catch (e) { /* abaikan */ } }
@@ -64,7 +65,7 @@ async function call(fn, ...args) {
    \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550 */
 const BOOT_KEY = 'ss_boot_v1';
 const BOOT_MAP = { getProfil: 'profil', getHome: 'home', getPublikasi: 'publikasi', getTridharma: 'tridharma', getProduk: 'produk', getBlogList: 'blog', getWebSaya: 'websaya', getPengajaran: 'pengajaran', getPenghargaan: 'penghargaan', getGaleri: 'galeri', getTopik: 'topik' };
-const PUB_PAGES = ['beranda', 'publikasi', 'tridharma', 'toko', 'blog', 'web-saya', 'tentang', 'pengajaran', 'penghargaan', 'galeri', 'pembicara'];
+const PUB_PAGES = ['beranda', 'publikasi', 'tridharma', 'toko', 'blog', 'portofolio', 'tentang', 'pengajaran', 'penghargaan', 'pembicara'];
 Object.assign(S, { boot: null, bootT: 0, bootStr: '', bootP: null, posts: {}, postIn: {}, admPre: 0 });
 
 function bootLoad() {
@@ -281,8 +282,8 @@ function toggleTheme() {
 function toggleMenu() { $('#mobileMenu').classList.toggle('hidden'); }
 function closeMenu() { const m = $('#mobileMenu'); if (m) m.classList.add('hidden'); }
 
-const NAV = [['beranda', 'Beranda'], ['pengajaran', 'Pengajaran'], ['pembicara', 'Pembicara'], ['publikasi', 'Publikasi'], ['tridharma', 'Penelitian & PKM'], ['toko', 'Karya & Toko'], ['blog', 'Blog']];
-const NAV_MORE = [['penghargaan', 'Sertifikasi & Penghargaan'], ['galeri', 'Galeri Kegiatan'], ['web-saya', 'Web Saya'], ['tentang', 'Tentang']];
+const NAV = [['beranda', 'Beranda'], ['pengajaran', 'Pengajaran'], ['pembicara', 'Pembicara'], ['publikasi', 'Publikasi'], ['tridharma', 'Penelitian & PKM'], ['toko', 'Buku & Toko'], ['portofolio', 'Portofolio Digital'], ['blog', 'Blog']];
+const NAV_MORE = [['penghargaan', 'Sertifikasi & Penghargaan'], ['tentang', 'Tentang']];
 const NAV_LAST = [['kontak', 'Kontak']];
 function navKey() {
   const p = S.page || '';
@@ -294,7 +295,7 @@ function renderNav() {
   const lk = n => `<a class="nav-link ${n[0] === on ? 'active' : ''}" href="javascript:void(0)" onclick="navigateTo('${n[0]}')">${n[1]}</a>`;
   const moreOn = NAV_MORE.some(n => n[0] === on);
   $('#mainNav').innerHTML = NAV.map(lk).join('') +
-    `<div class="nav-more"><button type="button" class="nav-link ${moreOn ? 'active' : ''}" onclick="toggleMore(event)" aria-haspopup="true">Lainnya ${icon('expand_more')}</button>
+    `<div class="nav-more"><button type="button" class="nav-link ${moreOn ? 'active' : ''}" onclick="toggleMore(event)" aria-haspopup="true">${LANG === 'en' ? 'More' : 'Lainnya'} ${icon('expand_more')}</button>
       <div class="nav-pop" id="navPop">${NAV_MORE.map(n => `<a class="nav-pop-i ${n[0] === on ? 'active' : ''}" href="javascript:void(0)" onclick="navigateTo('${n[0]}')">${n[1]}</a>`).join('')}</div></div>` +
     NAV_LAST.map(lk).join('');
   $('#mobileNav').innerHTML = NAV.concat(NAV_MORE, NAV_LAST).map(lk).join('') +
@@ -305,9 +306,9 @@ document.addEventListener('click', () => { const p = $('#navPop'); if (p) p.clas
 function authButtons() {
   if (!S.token) return `<button class="btn btn-lime btn-sm" onclick="navigateTo('login')">${icon('login')} Masuk</button>`;
   const main = S.role === 'admin'
-    ? `<button class="btn btn-lime btn-sm" onclick="navigateTo('admin')">${icon('dashboard')} Panel Admin</button>`
-    : `<button class="btn btn-lime btn-sm" onclick="navigateTo('buku-saya')">${icon('auto_stories')} Buku Saya</button>`;
-  return main + `<button class="btn btn-ghost btn-sm" onclick="doLogout()">Keluar</button>`;
+    ? `<button class="btn btn-lime btn-sm" onclick="navigateTo('admin')" title="Panel Admin" aria-label="Panel Admin">${icon('dashboard')}<span class="auth-lbl">Panel Admin</span></button>`
+    : `<button class="btn btn-lime btn-sm" onclick="navigateTo('buku-saya')" title="Buku Saya" aria-label="Buku Saya">${icon('auto_stories')}<span class="auth-lbl">Buku Saya</span></button>`;
+  return main + `<button class="btn btn-ghost btn-sm" onclick="doLogout()" title="Keluar" aria-label="Keluar">${icon('logout')}<span class="auth-lbl">Keluar</span></button>`;
 }
 function renderAuth() { const s = $('#authSlot'); if (s) s.innerHTML = authButtons(); renderNav(); if (S.role === 'admin') admPrefetch(); }
 
@@ -317,7 +318,7 @@ function renderFooter() {
   $('#siteFooter').innerHTML = `<div class="max-w-7xl mx-auto px-5 lg:px-12 py-10">
     <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
       <div class="md:col-span-2 space-y-3">
-        <div class="flex items-center gap-2.5"><img src="assets/logo.png" alt="" class="brand-logo" width="39" height="34"><span class="font-display font-extrabold text-xl">Portofolio <span class="text-accent">Siska</span></span></div>
+        <div class="flex items-center gap-2.5"><img src="assets/logo.png" alt="" class="brand-logo" width="39" height="34"><span class="font-display font-extrabold text-xl brand-txt">${brandHtml()}</span></div>
         <p class="text-sm text-muted max-w-md">Ruang portofolio akademik, arsip publikasi, rekam jejak Tridharma, dan etalase karya digital ${esc(p.nama || 'dosen')}.</p>
       </div>
       <div class="space-y-2"><h4 class="font-display font-bold text-sm">Indeks Akademik</h4>
@@ -328,13 +329,13 @@ function renderFooter() {
         <a class="block text-sm text-muted hover:text-accent cursor-pointer" onclick="navigateTo('pengajaran')">Pengajaran</a>
         <a class="block text-sm text-muted hover:text-accent cursor-pointer" onclick="navigateTo('pembicara')">Pembicara</a>
         <a class="block text-sm text-muted hover:text-accent cursor-pointer" onclick="navigateTo('penghargaan')">Sertifikasi & Penghargaan</a>
-        <a class="block text-sm text-muted hover:text-accent cursor-pointer" onclick="navigateTo('galeri')">Galeri Kegiatan</a>
+        <a class="block text-sm text-muted hover:text-accent cursor-pointer" onclick="navigateTo('portofolio')">Portofolio Digital</a>
         <a class="block text-sm text-muted hover:text-accent cursor-pointer" onclick="navigateTo('kontak')">Kontak</a>
         <a class="block text-sm text-muted hover:text-accent cursor-pointer" onclick="navigateTo('privasi')">Kebijakan Privasi</a>
         <a class="block text-sm text-muted hover:text-accent cursor-pointer" onclick="openUploadCode()">Unggah Sertifikat</a>
       </div>
     </div>
-    <div class="pt-5 border-t border-line text-xs text-muted">\u00a9 ${new Date().getFullYear()} Portofolio Siska. Hak cipta dilindungi.</div>
+    <div class="pt-5 border-t border-line text-xs text-muted">\u00a9 ${new Date().getFullYear()} ${brandText()}. Hak cipta dilindungi.</div>
   </div>`;
 }
 
@@ -380,8 +381,8 @@ async function navigateTo(page, params, opts) {
     c.innerHTML = typeof r === 'string' ? r : r.html;
     if (r && r.after) r.after();
     // ovfCheck();  (bilah diagnostik dimatikan)
-    if (!(r && r.title)) document.title = 'Portofolio Siska';
-    else document.title = r.title + ' \u2014 Portofolio Siska';
+    if (!(r && r.title)) document.title = brandText();
+    else document.title = t(r.title) + ' \u2014 ' + brandText();
   } catch (e) {
     clearTimeout(skT);
     if (rid !== S.rid) return;
@@ -511,10 +512,25 @@ function blogCard(b) {
       <p class="text-sm text-muted line-clamp-3">${esc(b.ringkasan || '')}</p>
     </div></article>`;
 }
-function webCard(w) {
-  const u = safeUrl(w.url);
-  return `<div class="card card-hover p-6 flex flex-col justify-between gap-5">
-    <div class="space-y-3"><div class="w-11 h-11 rounded bg-card2 text-accent flex items-center justify-center">${icon(esc(w.ikon || 'language'))}</div>
-    <h3 class="font-display font-bold text-lg">${esc(w.nama)}</h3><p class="text-sm text-muted">${esc(w.deskripsi || '')}</p></div>
-    ${u ? `<a class="btn btn-ghost w-full" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Buka ${icon('north_east')}</a>` : `<span class="btn btn-ghost w-full" style="opacity:.55;cursor:default">Segera hadir</span>`}</div>`;
+const PLAY_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z"/></svg>';
+/** Kartu Portofolio Digital: situs web, aplikasi Android (Google Play), atau karya lain */
+function karyaCard(w) {
+  const u = safeUrl(w.url), pu = safeUrl(w.play_url), jenis = w.jenis || 'Web', android = jenis === 'Android';
+  const desk = L(w, 'deskripsi');
+  const tags = String(w.tag || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4);
+  const cover = w.sampul_file_id
+    ? `<img src="${imgUrl(w.sampul_file_id, 300)}" alt="" class="kr-ico" loading="lazy" referrerpolicy="no-referrer">`
+    : `<div class="kr-ico kr-ph">${icon(esc(w.ikon || (android ? 'android' : 'language')))}</div>`;
+  const acts = [];
+  if (pu) acts.push(`<a class="btn btn-lime w-full justify-center" href="${esc(pu)}" target="_blank" rel="noopener noreferrer">${PLAY_SVG} Google Play</a>`);
+  if (u) acts.push(`<a class="btn ${pu ? 'btn-ghost' : 'btn-ghost'} w-full justify-center" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${pu ? 'Situs web' : 'Buka'} ${icon('north_east')}</a>`);
+  if (!acts.length) acts.push(`<span class="btn btn-ghost w-full justify-center" style="opacity:.55;cursor:default">Segera hadir</span>`);
+  return `<article class="card card-hover p-5 flex flex-col justify-between gap-4">
+    <div class="space-y-3">
+      <div class="flex items-start justify-between gap-3">${cover}<div class="flex flex-col items-end gap-1"><span class="tag tag-mute tag-s">${esc(jenis)}</span>${w.tahun ? `<span class="text-xs text-muted font-semibold">${w.tahun}</span>` : ''}</div></div>
+      <h3 class="font-display font-bold text-lg leading-snug">${esc(w.nama)}</h3>
+      ${desk ? `<p class="text-sm text-muted">${esc(desk)}</p>` : ''}
+      ${tags.length ? `<div class="flex flex-wrap gap-1.5">${tags.map(x => `<span class="tag tag-mute tag-s">${esc(x)}</span>`).join('')}</div>` : ''}
+    </div>
+    <div class="flex flex-col gap-2">${acts.join('')}</div></article>`;
 }

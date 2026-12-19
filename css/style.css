@@ -205,3 +205,19 @@ textarea.fld { resize: vertical; min-height: 96px; }
 .glb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .55); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .glb-nav:hover { background: #BEF500; color: #151F00; }
 .glb-prev { left: 8px; } .glb-next { right: 8px; }
+
+/* ── Pilihan bahasa (ID | EN) & kartu Portofolio Digital ── */
+.lang-sw { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; height: 38px; flex: none; }
+.lang-b { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: .72rem; letter-spacing: .06em; padding: 0 .55rem; height: 100%; min-width: 34px; background: transparent; color: var(--muted); border: 0; cursor: pointer; transition: background .15s, color .15s; }
+.lang-b:hover { color: var(--text); }
+.lang-b.on { background: #BEF500; color: #151F00; cursor: default; }
+@media (max-width: 380px) { .lang-b { padding: 0 .4rem; min-width: 30px; } .lang-sw { height: 36px; } }
+.kr-ico { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; flex: none; border: 1px solid var(--border); background: var(--card2); display: block; }
+.kr-ph { display: flex; align-items: center; justify-content: center; color: var(--accent); }
+.kr-ph .material-symbols-outlined { font-size: 30px; }
+
+/* header: tombol akun ringkas di layar < 1536px agar menu 8 item + bahasa tetap muat */
+.site-header .btn { white-space: nowrap; }
+@media (max-width: 1535px) { #authSlot .auth-lbl { display: none; } #authSlot .btn { padding: .42rem .55rem; } }
+#brandLink { flex-shrink: 0; }
+@media (max-width: 1535px) { #brandLink .brand-txt { font-size: 1.05rem; } }

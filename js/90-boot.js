@@ -15,6 +15,7 @@ async function boot() {
   bootLoad();                       // data publik dari penyimpanan lokal: halaman bisa tampil seketika
   if (window.__prog) window.__prog(S.boot ? 78 : 58);
   if (S.boot) S.profil = S.boot.profil;
+  langInit();                        // bahasa pilihan pengunjung (ID/EN) dipulihkan sebelum halaman digambar
   renderNav(); renderAuth(); renderFooter();
   if (S.boot) applyBoot();
   if (S.token) call('checkSession', S.token).then(s => { if (!s) clearSess(); else { S.role = s.role; S.email = s.email; saveSess(); renderAuth(); } }).catch(() => { /* abaikan */ });

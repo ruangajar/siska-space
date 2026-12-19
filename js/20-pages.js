@@ -12,7 +12,7 @@ ROUTES.beranda = async () => {
   const foto = p.foto_file_id
     ? `<img src="${imgUrl(p.foto_file_id, 1000)}" alt="${esc(nama)}" referrerpolicy="no-referrer">`
     : `<div class="absolute inset-0 flex items-center justify-center font-display font-extrabold text-on-lime" style="font-size:9rem;opacity:.25">${esc(nama.charAt(0))}</div>`;
-  const keahlian = String(p.bidang_keahlian || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4);
+  const keahlian = String(L(p, 'bidang_keahlian') || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4);
   const scholar = safeUrl(p.scholar_url);
   const metrics = [
     [st.publikasi, 'Publikasi', st.sitasi ? st.sitasi + ' total sitasi' : 'Terindeks & terdata'],
@@ -33,8 +33,8 @@ ROUTES.beranda = async () => {
               <h1 class="font-display font-extrabold text-[1.75rem] leading-tight sm:text-hero-m md:text-hero">Halo, Saya <span class="text-accent" style="text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:rgba(190,245,0,.4)">${esc(nama)}</span>.</h1>
             </div>
           </div>
-          <div class="inline-flex items-center bg-lime text-on-lime px-3 py-1.5 lg:px-4 lg:py-2 rounded max-w-full"><span class="font-display font-bold text-sm md:text-lg uppercase tracking-tight">${p.hero_label ? esc(p.hero_label) : esc(p.jabatan || 'Dosen & Peneliti')}</span><span class="cursor-blink"></span></div>
-          <p class="text-soft text-base lg:text-lg max-w-xl">${esc(p.tagline || '')}</p>
+          <div class="inline-flex items-center bg-lime text-on-lime px-3 py-1.5 lg:px-4 lg:py-2 rounded max-w-full"><span class="font-display font-bold text-sm md:text-lg uppercase tracking-tight">${L(p, 'hero_label') ? esc(L(p, 'hero_label')) : esc(L(p, 'jabatan') || 'Dosen & Peneliti')}</span><span class="cursor-blink"></span></div>
+          <p class="text-soft text-base lg:text-lg max-w-xl">${esc(L(p, 'tagline') || '')}</p>
           <div class="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3 pt-1">
             <button class="btn btn-lime justify-center" onclick="navigateTo('kontak')">${icon('mail')} Hubungi Saya</button>
             <button class="btn btn-ghost justify-center" onclick="navigateTo('publikasi')">Lihat Publikasi</button>
@@ -47,7 +47,7 @@ ROUTES.beranda = async () => {
             <div class="absolute inset-0 p-5 flex justify-between items-start text-on-lime font-display font-bold text-[11px] tracking-[0.15em] uppercase" style="opacity:.3;z-index:0"><span>[ ${esc(nama)} ]</span></div>
             ${foto}
             ${keahlian.length ? `<div class="absolute right-3 top-1/2 -translate-y-1/2 z-20 hidden sm:flex flex-col items-center gap-3 py-3 px-1.5 rounded-full bg-bg/90 border border-line"><span class="vtext text-[10px] font-display font-bold uppercase tracking-[0.15em] text-accent">Bidang Keahlian</span></div>` : ''}
-            <div class="absolute bottom-4 left-4 z-20 bg-bg/95 px-3.5 py-2 rounded-lg border border-line flex items-center gap-2.5"><span class="w-2.5 h-2.5 rounded-full bg-ok"></span><div class="flex flex-col"><span class="text-xs font-display font-semibold">${esc(p.lab_nama || p.jabatan || 'Dosen')}</span><span class="text-[10px] text-soft">${esc(keahlian.join(' \u00b7 '))}</span></div></div>
+            <div class="absolute bottom-4 left-4 z-20 bg-bg/95 px-3.5 py-2 rounded-lg border border-line flex items-center gap-2.5"><span class="w-2.5 h-2.5 rounded-full bg-ok"></span><div class="flex flex-col"><span class="text-xs font-display font-semibold">${esc(p.lab_nama || L(p, 'jabatan') || 'Dosen')}</span><span class="text-[10px] text-soft">${esc(keahlian.join(' \u00b7 '))}</span></div></div>
           </div>
         </div>
       </div>
@@ -59,7 +59,7 @@ ROUTES.beranda = async () => {
   <section class="bg-bg2 border-t border-line py-20">${wrap(`
     ${head('Integrasi Rekam Jejak', 'Satu Pintu Ekosistem Tridharma', 'Rekam jejak pengajaran, penelitian, dan pengabdian yang terdata dan dapat diverifikasi.')}
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div class="card card-hover p-6 flex flex-col justify-between gap-6"><div class="space-y-4"><div class="w-12 h-12 rounded bg-card2 text-accent flex items-center justify-center">${icon('menu_book')}</div><h3 class="font-display font-semibold text-h3">Pendidikan & Ajar</h3><p class="text-sm text-muted">Ruang kelas digital: tugas, presensi, dan nilai untuk mahasiswa.</p></div><a class="link-arrow" onclick="navigateTo('web-saya')">Lihat Web Saya ${icon('arrow_forward')}</a></div>
+      <div class="card card-hover p-6 flex flex-col justify-between gap-6"><div class="space-y-4"><div class="w-12 h-12 rounded bg-card2 text-accent flex items-center justify-center">${icon('menu_book')}</div><h3 class="font-display font-semibold text-h3">Pendidikan & Ajar</h3><p class="text-sm text-muted">Ruang kelas digital: tugas, presensi, dan nilai untuk mahasiswa.</p></div><a class="link-arrow" onclick="navigateTo('portofolio')">Lihat Portofolio Digital ${icon('arrow_forward')}</a></div>
       <div class="card card-hover p-6 flex flex-col justify-between gap-6"><div class="space-y-4"><div class="w-12 h-12 rounded bg-card2 text-accent flex items-center justify-center">${icon('science')}</div><h3 class="font-display font-semibold text-h3">Penelitian</h3><p class="text-sm text-muted">${st.publikasi} publikasi dan ${st.penelitian} kegiatan penelitian tercatat.</p></div><a class="link-arrow" onclick="navigateTo('publikasi')">Telusuri publikasi ${icon('arrow_forward')}</a></div>
       <div class="card card-hover p-6 flex flex-col justify-between gap-6"><div class="space-y-4"><div class="w-12 h-12 rounded bg-card2 text-accent flex items-center justify-center">${icon('volunteer_activism')}</div><h3 class="font-display font-semibold text-h3">Pengabdian (PKM)</h3><p class="text-sm text-muted">${st.pengabdian} kegiatan pengabdian dan ${st.kegiatan} pelatihan/penjurian/narasumber.</p></div><a class="link-arrow" onclick="navigateTo('tridharma',{kat:'Pengabdian'})">Lihat kegiatan ${icon('arrow_forward')}</a></div>
       <div class="rounded-lg p-6 flex flex-col justify-between gap-6 bg-lime text-on-lime relative overflow-hidden" style="box-shadow:0 0 30px rgba(190,245,0,.15)"><div class="space-y-4 relative z-10"><div class="w-12 h-12 rounded bg-bg text-accent flex items-center justify-center" style="color:#BEF500">${icon('cloud_upload')}</div><div><span class="text-[10px] font-display font-bold uppercase tracking-[0.12em] bg-on-lime px-2 py-0.5 rounded" style="color:#BEF500">Fitur Kolaboratif</span><h3 class="font-display font-bold text-h3 mt-1.5">Unggah Sertifikat</h3></div><p class="text-sm" style="opacity:.8">Panitia atau mahasiswa cukup memakai link dari penyelenggara \u2014 tanpa akun.</p></div><button class="w-full py-2.5 rounded font-display font-bold text-sm flex items-center justify-center gap-2" style="background:#0A0A0A;color:#BEF500" onclick="openUploadCode()">Punya Link / Kode? ${icon('open_in_new')}</button></div>
@@ -79,8 +79,8 @@ ROUTES.beranda = async () => {
     ${d.blog.length ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-6">${d.blog.map(blogCard).join('')}</div>` : empty('Belum ada tulisan terbit')}`)}</section>
 
   <section class="bg-bg2 border-t border-line py-20">${wrap(`
-    <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">${kicker('Aplikasi Internal')}<h2 class="font-display font-bold text-h1-m md:text-h1">Ekosistem Web Saya</h2><p class="text-soft">Akses ke berbagai aplikasi digital yang saya bangun.</p></div>
-    ${d.webSaya.length ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-6">${d.webSaya.map(webCard).join('')}</div>` : empty('Belum ada web yang didaftarkan')}`)}</section>
+    ${head('Karya Saya', 'Portofolio Digital', 'Situs web dan aplikasi Android yang saya bangun.', `<a class="link-arrow" onclick="navigateTo('portofolio')">Lihat semua ${icon('arrow_forward')}</a>`)}
+    ${d.webSaya.length ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-6">${d.webSaya.map(karyaCard).join('')}</div>` : empty('Belum ada karya yang didaftarkan')}`)}</section>
 
   <section class="py-20">${wrap(`<div class="force-dark rounded-xl border border-line p-8 lg:p-12 relative overflow-hidden" style="background:linear-gradient(90deg,#141414,#201f1f)"><div class="max-w-2xl space-y-5 relative z-10"><span class="tag">Kolaborasi & Kunjungan Akademik</span><h2 class="font-display font-bold text-h1-m md:text-h1">Tertarik berkolaborasi riset atau mengundang sebagai narasumber?</h2><p class="text-soft">Terbuka untuk kolaborasi publikasi, pembicara seminar/lokakarya, review naskah, dan program pengabdian masyarakat.</p><div class="flex flex-wrap gap-3 pt-1"><button class="btn btn-lime" onclick="navigateTo('kontak')">${icon('send')} Hubungi Saya</button><button class="btn btn-ghost" onclick="navigateTo('tentang')">Tentang Saya</button></div></div></div>`)}</section>`;
   return { html: html, title: '' };
@@ -140,7 +140,7 @@ ROUTES.toko = async () => {
   const kats = uniq(list.map(x => x.jenis || 'Karya'));
   const cnt = k => list.filter(x => (x.jenis || 'Karya') === k).length;
   return {
-    title: 'Karya & Toko',
+    title: 'Buku & Toko',
     html: `<section class="py-14">${wrap(`${head('Toko Karya Akademik', 'Buku & Karya Digital', 'Buku dibaca langsung di web dengan tanda air pembeli. Pembayaran lewat transfer, konfirmasi cepat.')}
     ${list.length ? `<div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
         <div class="flex flex-wrap gap-2" id="tkChips"><button class="chip" data-k="">Semua (${list.length})</button>${kats.map(k => `<button class="chip" data-k="${esc(k)}">${esc(k)} (${cnt(k)})</button>`).join('')}</div>
@@ -193,27 +193,40 @@ ROUTES['blog-post'] = async params => {
   };
 };
 
-ROUTES['web-saya'] = async () => {
+ROUTES.portofolio = async params => {
   const list = await pub('getWebSaya');
+  const JN = ['Web', 'Android', 'Lainnya'].filter(j => list.some(x => (x.jenis || 'Web') === j));
+  const cnt = k => list.filter(x => (x.jenis || 'Web') === k).length;
+  const st = { k: (params && params.k) || '' };
   return {
-    title: 'Web Saya',
-    html: `<section class="py-14">${wrap(`${head('Aplikasi Internal', 'Web Saya', 'Daftar aplikasi dan situs lain yang saya bangun.')}
-    ${list.length ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-6">${list.map(webCard).join('')}</div>` : empty('Belum ada web yang didaftarkan')}`)}</section>`
+    title: 'Portofolio Digital',
+    html: `<section class="py-14">${wrap(`${head('Karya Saya', 'Portofolio Digital', 'Situs web dan aplikasi Android yang pernah saya bangun.')}
+    ${list.length ? `${JN.length > 1 ? `<div class="flex flex-wrap gap-2 mb-6" id="krChips"><button class="chip" data-k="">Semua (${list.length})</button>${JN.map(k => `<button class="chip" data-k="${k}">${k} (${cnt(k)})</button>`).join('')}</div>` : ''}<div id="krList"></div>` : empty('Belum ada karya yang didaftarkan', 'Situs web dan aplikasi Android akan tampil di sini.')}`)}</section>`,
+    after() {
+      if (!list.length) return;
+      const draw = () => {
+        $$('#krChips .chip').forEach(c => c.classList.toggle('on', c.dataset.k === st.k));
+        const rows = list.filter(x => !st.k || (x.jenis || 'Web') === st.k);
+        $('#krList').innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">${rows.map(karyaCard).join('')}</div>`;
+      };
+      $$('#krChips .chip').forEach(c => c.addEventListener('click', () => { st.k = c.dataset.k; draw(); }));
+      draw();
+    }
   };
 };
 
 ROUTES.tentang = async () => {
   const p = await pub('getProfil');
-  const keahlian = String(p.bidang_keahlian || '').split(',').map(x => x.trim()).filter(Boolean);
+  const keahlian = String(L(p, 'bidang_keahlian') || '').split(',').map(x => x.trim()).filter(Boolean);
   return {
     title: 'Tentang',
     html: `<section class="py-14">${wrap(`<div class="grid grid-cols-1 md:grid-cols-12 gap-10">
       <div class="md:col-span-4">${p.foto_file_id ? `<img src="${imgUrl(p.foto_file_id, 800)}" alt="${esc(p.nama)}" class="w-full rounded-xl border border-line" referrerpolicy="no-referrer">` : `<div class="aspect-[4/5] rounded-xl bg-lime"></div>`}</div>
       <div class="md:col-span-8 space-y-6">${kicker('Tentang')}<h1 class="font-display font-extrabold text-hero-m">${esc(p.nama || '')}${p.gelar ? ', ' + esc(p.gelar) : ''}</h1>
-        <p class="text-soft">${esc([p.jabatan, p.afiliasi].filter(Boolean).join(' \u00b7 '))}</p>
-        <p class="text-soft whitespace-pre-line">${esc(p.bio || '')}</p>
+        <p class="text-soft">${esc([L(p, 'jabatan'), p.afiliasi].filter(Boolean).join(' \u00b7 '))}</p>
+        <p class="text-soft whitespace-pre-line">${esc(L(p, 'bio') || '')}</p>
         ${keahlian.length ? `<div><div class="lbl">Bidang keahlian</div><div class="flex flex-wrap gap-2">${keahlian.map(k => `<span class="tag">${esc(k)}</span>`).join('')}</div></div>` : ''}
-        ${p.pendidikan ? `<div><div class="lbl">Riwayat pendidikan</div><p class="text-soft whitespace-pre-line text-sm">${esc(p.pendidikan)}</p></div>` : ''}
+        ${L(p, 'pendidikan') ? `<div><div class="lbl">Riwayat pendidikan</div><p class="text-soft whitespace-pre-line text-sm">${esc(L(p, 'pendidikan'))}</p></div>` : ''}
         <div class="flex flex-wrap gap-3"><button class="btn btn-lime" onclick="navigateTo('kontak')">${icon('mail')} Hubungi Saya</button>${p.cv_publik !== 'tidak' ? `<button class="btn btn-ghost" onclick="openCvPublik()">${icon('download')} Unduh CV</button>` : ''}</div></div></div>`)}</section>`
   };
 };
@@ -334,27 +347,6 @@ document.addEventListener('keydown', e => {
   if (!document.getElementById('glbImg')) return;
   if (e.key === 'ArrowLeft') glbGo(-1); else if (e.key === 'ArrowRight') glbGo(1); else if (e.key === 'Escape') closeModal();
 });
-ROUTES.galeri = async params => {
-  const data = await pub('getGaleri');
-  const kat = uniq(data.map(x => x.kategori));
-  const st = { k: (params && params.k) || '' };
-  const html = `<section class="py-14">${wrap(`${head('Dokumentasi', 'Galeri Kegiatan', data.length ? data.length + ' foto kegiatan' : '')}
-    ${data.length ? `<div class="flex flex-wrap gap-2 mb-6" id="glChips"><button class="chip" data-k="">Semua</button>${kat.map(j => `<button class="chip" data-k="${esc(j)}">${esc(j)}</button>`).join('')}</div><div id="glList"></div>` : empty('Belum ada foto kegiatan', 'Dokumentasi pengajaran, penelitian, dan pengabdian akan muncul di sini.')}`)}</section>`;
-  return {
-    html: html, title: 'Galeri Kegiatan', after() {
-      if (!data.length) return;
-      const draw = () => {
-        $$('#glChips .chip').forEach(c => c.classList.toggle('on', c.dataset.k === st.k));
-        GAL_CUR = data.filter(r => !st.k || r.kategori === st.k);
-        $('#glList').innerHTML = GAL_CUR.length ? `<div class="gal">${GAL_CUR.map((g, i) => `<figure class="gal-i" onclick="openGaleri(${i})"><img src="${imgUrl(g.gambar_file_id, 700)}" alt="${esc(g.judul)}" loading="lazy" referrerpolicy="no-referrer">
-          <figcaption><b>${esc(g.judul)}</b>${[g.kategori, g.tahun].filter(Boolean).length ? `<span>${esc([g.kategori, g.tahun].filter(Boolean).join(' \u00b7 '))}</span>` : ''}</figcaption></figure>`).join('')}</div>` : empty('Tidak ada foto pada kategori ini');
-      };
-      $$('#glChips .chip').forEach(c => c.addEventListener('click', () => { st.k = c.dataset.k; draw(); }));
-      draw();
-    }
-  };
-};
-
 /** Unduh CV untuk pengunjung: pilih gaya, lalu pratinjau cetak (Simpan sebagai PDF) */
 function openCvPublik() {
   modal(`${mHead('Unduh CV', 'Dibuat otomatis dari data yang tampil di situs ini')}
@@ -362,6 +354,7 @@ function openCvPublik() {
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label class="card p-4 cursor-pointer"><input type="radio" name="g" value="modern" checked style="accent-color:#BEF500"> <b>CV Modern</b><p class="help">Desain berwarna dengan foto. Cocok untuk kolaborasi dan portofolio.</p></label>
         <label class="card p-4 cursor-pointer"><input type="radio" name="g" value="ats" style="accent-color:#BEF500"> <b>CV ATS</b><p class="help">Hitam putih, satu kolom. Cocok untuk sistem seleksi dan pelamaran.</p></label></div>
+      <div><label class="lbl">Bahasa CV</label><select class="fld" name="cl"><option value="id" ${LANG === 'id' ? 'selected' : ''}>Bahasa Indonesia</option><option value="en" ${LANG === 'en' ? 'selected' : ''}>English</option></select></div>
       <p class="help">Pratinjau akan terbuka. Klik <b>Cetak / Simpan PDF</b>, lalu pilih tujuan <b>Simpan sebagai PDF</b>.</p>
       <div class="flex justify-end gap-2"><button type="button" class="btn btn-ghost" onclick="closeModal()">Batal</button><button class="btn btn-lime" type="submit">${icon('download')} Buat CV</button></div></form>`);
   const f = $('#cvPub');
@@ -372,7 +365,7 @@ function openCvPublik() {
     try {
       const d = await call('getCvPublik', { foto: g === 'modern' });
       closeModal();
-      cvOpen(d, g, ['Publikasi', 'Penelitian', 'Pengabdian', 'Pelatihan', 'Penjurian', 'Narasumber-Seminar']);
+      cvOpen(d, g, ['Publikasi', 'Penelitian', 'Pengabdian', 'Pelatihan', 'Penjurian', 'Narasumber-Seminar'], ($('[name=cl]', f) || {}).value || 'id');
     } catch (er) { busy(b, false); toast('Gagal', er.message, 'bad'); }
   };
 }
@@ -381,8 +374,8 @@ ROUTES.pembicara = async () => {
   const [p, topik, tri, gal] = await Promise.all([pub('getProfil'), pub('getTopik'), pub('getTridharma'), pub('getGaleri')]);
   const riwayat = tri.filter(t => t.kategori === 'Narasumber-Seminar').sort((a, b) => b.tahun - a.tahun);
   const foto = gal.filter(g => g.kategori === 'Seminar & Pelatihan').slice(0, 6);
-  const keahlian = String(p.bidang_keahlian || '').split(',').map(x => x.trim()).filter(Boolean);
-  const intro = p.pembicara_intro || 'Bersedia menjadi narasumber seminar, workshop, pelatihan, dan kuliah tamu. Silakan lihat topik yang dapat saya bawakan di bawah ini, lalu kirim undangan atau pertanyaan Anda lewat formulir.';
+  const keahlian = String(L(p, 'bidang_keahlian') || '').split(',').map(x => x.trim()).filter(Boolean);
+  const intro = L(p, 'pembicara_intro') || 'Bersedia menjadi narasumber seminar, workshop, pelatihan, dan kuliah tamu. Silakan lihat topik yang dapat saya bawakan di bawah ini, lalu kirim undangan atau pertanyaan Anda lewat formulir.';
   const undang = `navigateTo('kontak',{keperluan:'Narasumber / seminar'})`;
   GAL_CUR = foto;
   const topikCard = t => `<article class="card card-hover p-5 flex flex-col gap-2">
@@ -404,7 +397,7 @@ ROUTES.pembicara = async () => {
         ${topik.length ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${topik.map(topikCard).join('')}</div>` : empty('Topik pembicaraan segera ditambahkan', 'Sementara itu, silakan hubungi saya langsung untuk membahas kebutuhan acara Anda.')}</div>
       <div class="mb-9">${kicker('Rekam jejak')}<h2 class="font-display font-semibold text-xl md:text-2xl mt-1 mb-4">Riwayat Narasumber</h2>
         ${riwayat.length ? `<div class="rows">${riwayat.map(rwRow).join('')}</div>` : empty('Belum ada riwayat narasumber tercatat')}</div>
-      ${foto.length ? `<div class="mb-9"><div class="flex items-end justify-between gap-3 mb-4"><div>${kicker('Dokumentasi')}<h2 class="font-display font-semibold text-xl md:text-2xl mt-1">Di Atas Panggung</h2></div><a class="link-arrow" onclick="navigateTo('galeri',{k:'Seminar & Pelatihan'})">Lihat semua ${icon('arrow_forward')}</a></div>
+      ${foto.length ? `<div class="mb-9"><div class="flex items-end justify-between gap-3 mb-4"><div>${kicker('Dokumentasi')}<h2 class="font-display font-semibold text-xl md:text-2xl mt-1">Di Atas Panggung</h2></div></div>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">${foto.map((g, i) => `<figure class="gal-i" style="margin:0" onclick="openGaleri(${i})"><img src="${imgUrl(g.gambar_file_id, 700)}" alt="${esc(g.judul)}" loading="lazy" referrerpolicy="no-referrer"><figcaption><b>${esc(g.judul)}</b></figcaption></figure>`).join('')}</div></div>` : ''}
       <div class="card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"><div><h3 class="font-display font-semibold text-lg">Tertarik mengundang saya?</h3><p class="text-sm text-muted mt-0.5">Ceritakan acara, tanggal, dan audiensnya. Saya balas lewat email.</p></div>
         <button class="btn btn-lime" onclick="${undang}">${icon('mail')} Kirim Undangan</button></div>`)}</section>`
@@ -463,7 +456,7 @@ ROUTES.privasi = async () => ({
   title: 'Kebijakan Privasi',
   html: `<section class="py-14"><div class="max-w-3xl mx-auto px-5">${kicker('Legal')}<h1 class="font-display font-extrabold text-hero-m mt-1 mb-6">Kebijakan Privasi</h1>
   <div class="prose">
-    <p>Halaman ini menjelaskan data apa yang dikumpulkan Siska Space dan bagaimana data tersebut digunakan.</p>
+    <p>Halaman ini menjelaskan data apa yang dikumpulkan situs ini dan bagaimana data tersebut digunakan.</p>
     <h2>Data yang dikumpulkan</h2>
     <ul><li><b>Email dan nama pembeli</b> \u2014 untuk memproses pesanan dan mengirim akses buku.</li><li><b>Bukti pembayaran</b> \u2014 hanya untuk verifikasi transfer oleh pemilik situs.</li><li><b>Sertifikat yang diunggah</b> \u2014 beserta nama pengunggah dan pemilik sertifikat, untuk didokumentasikan sebagai rekam jejak dan, bila disetujui, ditampilkan di situs.</li></ul>
     <h2>Penggunaan & penyimpanan</h2>

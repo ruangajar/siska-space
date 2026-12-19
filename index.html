@@ -108,15 +108,16 @@
   <!-- Header tetap (blur) -->
   <header class="site-header">
     <div class="max-w-7xl mx-auto h-16 px-5 lg:px-12 flex items-center justify-between gap-4">
-      <a href="javascript:void(0)" onclick="navigateTo('beranda')" class="flex items-center gap-2.5 leading-none" aria-label="Portofolio Siska - ke beranda">
+      <a href="javascript:void(0)" onclick="navigateTo('beranda')" class="flex items-center gap-2.5 leading-none" id="brandLink" aria-label="Portofolio Siska - ke beranda">
         <img src="assets/logo.png" alt="" class="brand-logo" width="39" height="34">
-        <span class="font-display font-extrabold text-base sm:text-xl tracking-tight text-ink whitespace-nowrap">Portofolio <span class="text-accent">Siska</span></span>
+        <span class="font-display font-extrabold text-base sm:text-xl tracking-tight text-ink whitespace-nowrap brand-txt">Portofolio <span class="text-accent">Siska</span></span>
       </a>
       <nav id="mainNav" class="hidden xl:flex items-center gap-1"></nav>
       <div class="flex items-center gap-2">
-        <button class="icon-btn" onclick="toggleTheme()" title="Ganti tema" aria-label="Ganti tema"><span class="material-symbols-outlined" id="themeIcon">light_mode</span></button>
+        <div class="lang-sw" id="langSw" role="group" aria-label="Bahasa / Language"></div>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Ganti tema" aria-label="Ganti tema"><span class="material-symbols-outlined" id="themeIcon">light_mode</span></button>
         <div id="authSlot" class="hidden md:flex items-center gap-2"></div>
-        <button class="icon-btn xl:hidden" onclick="toggleMenu()" aria-label="Menu"><span class="material-symbols-outlined">menu</span></button>
+        <button class="icon-btn xl:hidden" id="menuBtn" onclick="toggleMenu()" aria-label="Menu"><span class="material-symbols-outlined">menu</span></button>
       </div>
     </div>
     <div id="mobileMenu" class="hidden xl:hidden border-t border-line bg-bg">
@@ -139,6 +140,8 @@
     <script src="js/config.js"></script>
   <script src="js/00-trap.js"></script>
   <script src="js/10-core.js"></script>
+  <script src="js/15-i18n.js"></script>
+  <script src="js/16-lang-en.js"></script>
   <script src="js/20-pages.js"></script>
   <script src="js/30-pages2.js"></script>
   <script src="js/41-admin-1.js"></script>

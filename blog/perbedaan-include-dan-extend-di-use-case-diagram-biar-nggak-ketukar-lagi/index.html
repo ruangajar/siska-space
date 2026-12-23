@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perbedaan Include dan Extend pada Use Case Diagram — Portofolio Siska</title>
+<meta name="description" content="Bingung membedakan include dan extend di use case diagram? Ini penjelasan santai dengan contoh sehari-hari, diagram, dan kode PlantUML.">
+<link rel="canonical" href="https://siskaspace.com/blog/perbedaan-include-dan-extend-di-use-case-diagram-biar-nggak-ketukar-lagi/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Portofolio Siska"><meta property="og:title" content="Perbedaan Include dan Extend pada Use Case Diagram — Portofolio Siska"><meta property="og:description" content="Bingung membedakan include dan extend di use case diagram? Ini penjelasan santai dengan contoh sehari-hari, diagram, dan kode PlantUML."><meta property="og:url" content="https://siskaspace.com/blog/perbedaan-include-dan-extend-di-use-case-diagram-biar-nggak-ketukar-lagi/"><meta property="og:image" content="https://siskaspace.com/assets/apple-touch-icon.png"><meta property="og:locale" content="id_ID">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Perbedaan Include dan Extend pada Use Case Diagram — Portofolio Siska"><meta name="twitter:description" content="Bingung membedakan include dan extend di use case diagram? Ini penjelasan santai dengan contoh sehari-hari, diagram, dan kode PlantUML."><meta name="twitter:image" content="https://siskaspace.com/assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://siskaspace.com/assets/favicon-32.png"><link rel="apple-touch-icon" href="https://siskaspace.com/assets/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Plus+Jakarta+Sans:wght@600;800&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Perbedaan Include dan Extend di Use Case Diagram, Biar Nggak Ketukar Lagi","description":"Bingung membedakan include dan extend di use case diagram? Ini penjelasan santai dengan contoh sehari-hari, diagram, dan kode PlantUML.","datePublished":"2026-12-23","dateModified":"2026-12-23","author":{"@type":"Person","name":"Siska"},"publisher":{"@type":"Person","name":"Siska"},"mainEntityOfPage":"https://siskaspace.com/blog/perbedaan-include-dan-extend-di-use-case-diagram-biar-nggak-ketukar-lagi/","inLanguage":"id"}</script>
+<style>:root{--bg:#fff;--bg2:#f4f4f5;--text:#0a0a0a;--muted:#52525b;--line:#e4e4e7;--acc:#4d6b00;--lime:#bef500}@media(prefers-color-scheme:dark){:root{--bg:#0a0a0a;--bg2:#18181b;--text:#f4f4f5;--muted:#a1a1aa;--line:#27272a;--acc:#bef500}}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.75 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}a{color:var(--acc)}h1,h2,h3,h4{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;line-height:1.25;letter-spacing:-.01em}.hd{border-bottom:1px solid var(--line);background:var(--bg)}.hd>div{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}.br{display:flex;align-items:center;gap:10px;font:800 19px "Plus Jakarta Sans",sans-serif;color:var(--text);text-decoration:none}.br img{height:34px;width:auto}.br span b{color:var(--acc)}.nv{display:flex;flex-wrap:wrap;gap:4px 18px;font:600 14px "Plus Jakarta Sans",sans-serif}.nv a{color:var(--muted);text-decoration:none}.nv a:hover,.nv a.on{color:var(--text)}main{max-width:760px;margin:0 auto;padding:36px 20px 56px}main.wide{max-width:1100px}.kc{font:700 13px "Plus Jakarta Sans",sans-serif;color:var(--muted)}.kc a{color:var(--muted)}h1{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:800;margin:.4em 0 .3em}.mt{color:var(--muted);font-size:14px;margin:0 0 26px}.tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.tg span{font:700 11px "Plus Jakarta Sans",sans-serif;text-transform:uppercase;letter-spacing:.04em;background:var(--bg2);border:1px solid var(--line);border-radius:4px;padding:3px 8px;color:var(--muted)}.cv{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);margin:0 0 28px}.ps img{max-width:100%;height:auto;border-radius:8px}.ps h2{font-size:1.5rem;margin:1.8em 0 .5em}.ps h3{font-size:1.2rem;margin:1.5em 0 .4em}.ps p,.ps ul,.ps ol{margin:0 0 1.1em}.ps blockquote{margin:1.2em 0;padding:.2em 1em;border-left:4px solid var(--lime);color:var(--muted)}.ps table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}.ps td,.ps th{border:1px solid var(--line);padding:6px 10px}.ps pre{overflow-x:auto;background:var(--bg2);padding:12px;border-radius:6px;font-size:14px}.ps code{font-size:.92em}.rl{margin-top:48px;padding-top:24px;border-top:1px solid var(--line)}.rl h2{font-size:1.2rem;margin:0 0 12px}.rl ul{list-style:none;padding:0;margin:0}.rl li{padding:8px 0;border-bottom:1px solid var(--line)}.rl small{color:var(--muted)}.gr{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}.cd{display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;text-decoration:none;color:var(--text);background:var(--bg)}.cd:hover{border-color:var(--lime)}.cd img{width:100%;height:160px;object-fit:cover;display:block}.cd div{padding:16px}.cd h2{font-size:1.1rem;margin:0 0 6px}.cd p{margin:0;font-size:14px;color:var(--muted)}.cd small{color:var(--muted);font-size:12px}.ft{border-top:1px solid var(--line);background:var(--bg2);color:var(--muted);font-size:14px}.ft>div{max-width:1100px;margin:0 auto;padding:22px 20px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}</style></head>
+<body>
+<header class="hd"><div><a class="br" href="https://siskaspace.com/"><img src="https://siskaspace.com/assets/logo.png" alt="" width="39" height="34"><span>Portofolio <b>Siska</b></span></a><nav class="nv" aria-label="Menu"><a href="https://siskaspace.com/">Beranda</a><a href="https://siskaspace.com/#/pengajaran">Pengajaran</a><a href="https://siskaspace.com/#/publikasi">Publikasi</a><a href="https://siskaspace.com/#/toko">Buku &amp; Toko</a><a href="https://siskaspace.com/#/portofolio">Portofolio Digital</a><a href="https://siskaspace.com/blog/" class="on">Blog</a><a href="https://siskaspace.com/#/tentang">Tentang</a></nav></div></header>
+<main><article><p class="kc"><a href="https://siskaspace.com/">Beranda</a> › <a href="https://siskaspace.com/blog/">Blog</a></p><h1>Perbedaan Include dan Extend di Use Case Diagram, Biar Nggak Ketukar Lagi</h1><p class="mt">Siska · <time datetime="2026-12-23">23 Desember 2026</time> · 3 mnt baca</p><div class="ps"><p>Lagi mengerjakan tugas use case diagram, lalu mentok di satu pertanyaan: ini pakai <b>include</b> atau <b>extend</b>, ya? Tenang, kamu nggak sendirian. Dua istilah ini memang sering ketukar, apalagi bentuk panahnya sama-sama putus-putus.</p>
+<p>Kabar baiknya, bedanya sebenarnya sederhana. Yuk, kita bahas pelan-pelan pakai contoh sehari-hari.</p>
+<h2>Jawaban singkatnya dulu</h2>
+<ul><li><b>Include</b> = <b>pasti</b> dijalankan. Tanpa langkah ini, use case utamanya belum lengkap.</li><li><b>Extend</b> = <b>bisa ada, bisa tidak</b>. Ini tambahan yang muncul hanya dalam kondisi tertentu.</li></ul>
+<p>Kalau cuma mau ingat satu hal dari tulisan ini, ingat dua kata itu saja: <i>pasti</i> dan <i>mungkin</i>.</p>
+<h2>Bayangkan kamu lagi beli kopi</h2>
+<p>Kamu datang ke kedai dan memesan segelas kopi susu. Supaya pesananmu diproses, kamu harus bayar. Nggak ada cerita pesanan selesai tanpa pembayaran. Nah, "bayar" itu <b>include</b>.</p>
+<p>Lalu kasirnya bertanya, "Mau tambah <i>topping</i>, Kak?" Kamu boleh bilang iya, boleh juga tidak. Kopinya tetap jadi, dengan atau tanpa <i>topping</i>. Itulah <b>extend</b>.</p>
+<h2>Apa itu include?</h2>
+<p>Include dipakai saat sebuah use case <b>selalu membutuhkan</b> use case lain untuk menyelesaikan tugasnya. Contohnya di aplikasi pesan makanan: setiap kali pelanggan membuat pesanan, ia pasti memilih metode pembayaran.</p>
+<p>Include juga berguna saat ada langkah yang sama di beberapa use case. Misalnya, "Buat Pesanan" dan "Perpanjang Langganan" sama-sama butuh "Pilih Metode Pembayaran". Daripada ditulis dua kali, langkah itu cukup dibuat satu, lalu dipanggil oleh keduanya.</p>
+<p><b>Arah panahnya:</b> dari use case utama ke use case yang dibutuhkan. Bacanya begini: "Buat Pesanan <i>menyertakan</i> Pilih Metode Pembayaran."</p>
+<h2>Apa itu extend?</h2>
+<p>Extend dipakai untuk perilaku <b>tambahan</b> yang hanya terjadi kalau syaratnya terpenuhi. Di aplikasi yang sama, pelanggan bisa memakai voucher. Tapi kalau nggak punya voucher? Ya tetap bisa pesan.</p>
+<p><b>Arah panahnya:</b> dari use case tambahan ke use case utama. Bacanya: "Pakai Voucher <i>memperluas</i> Buat Pesanan."</p>
+<p>Di sinilah banyak yang terbalik. Arah panah extend berlawanan dengan include. Panah extend justru <b>menunjuk ke use case utama</b>.</p>
+<h2>Contoh diagramnya</h2>
+<p>Kalau dua contoh tadi digabung, hasilnya seperti ini:</p>
+<p>Mau coba sendiri? Salin kode PlantUML berikut, lalu tempel di editor online <a href="https://www.plantuml.com/plantuml">plantuml.com</a>:</p>
+<pre><code>@startuml
+left to right direction
+actor Pelanggan
+rectangle "Aplikasi Pesan Makanan" {
+  usecase "Buat Pesanan" as UC1
+  usecase "Pilih Metode Pembayaran" as UC2
+  usecase "Pakai Voucher" as UC3
+}
+Pelanggan -- UC1
+UC1 ..&gt; UC2 : &lt;&lt;include&gt;&gt;
+UC1 &lt;.. UC3 : &lt;&lt;extend&gt;&gt;
+@enduml</code></pre>
+<p>Coba perhatikan dua baris sebelum <code>@enduml</code>. Pada include, panahnya mengarah ke UC2. Pada extend, panahnya berangkat dari UC3 dan menunjuk ke UC1.</p>
+<h2>Cara cepat menentukannya</h2>
+<p>Setiap kali ragu, tanyakan ini ke diri sendiri:</p>
+<blockquote>"Kalau langkah ini dihilangkan, apakah use case utamanya masih bisa selesai?"</blockquote>
+<ul><li><b>Tidak bisa</b> → pakai include.</li><li><b>Masih bisa</b> → pakai extend.</li></ul>
+<p>Kita tes, ya:</p>
+<ul><li>Tarik tunai di ATM, lalu cek saldo mencukupi atau tidak. Harus dicek dulu, jadi <b>include</b>.</li><li>Tarik tunai di ATM, lalu cetak struk. Tanpa struk pun uangnya tetap keluar, jadi <b>extend</b>.</li><li>Pinjam buku di perpustakaan, lalu cek status anggota. Selalu dicek, jadi <b>include</b>.</li><li>Kembalikan buku, lalu bayar denda. Hanya kalau terlambat, jadi <b>extend</b>.</li></ul>
+<h2>Kesalahan yang perlu dihindari</h2>
+<h3>1. Panah extend terbalik</h3>
+<p>Ini jebakan nomor satu. Ingat, yang "menumpang" adalah use case tambahannya, jadi panah berangkat dari sana.</p>
+<h3>2. Semua use case di-include ke Login</h3>
+<p>Login memang dibutuhkan, tapi biasanya cukup ditulis sebagai <b>prasyarat</b> (<i>precondition</i>) di deskripsi use case. Kan kamu nggak login ulang setiap kali menekan satu menu. Aturan tiap dosen atau tim bisa berbeda, jadi ikuti kesepakatan di kelasmu, ya.</p>
+<h3>3. Menganggap include sebagai urutan langkah</h3>
+<p>Use case diagram bukan <i>flowchart</i>. Include bukan berarti "setelah ini, lalu itu". Kalau yang ingin kamu gambarkan adalah urutan proses, pakai <b>activity diagram</b>.</p>
+<h3>4. Memecah use case terlalu kecil</h3>
+<p>"Klik tombol", "isi nama", dan "tekan simpan" nggak perlu jadi use case sendiri. Itu langkah di dalam satu use case, bukan tujuan pengguna.</p>
+<h2>Kesimpulan</h2>
+<p>Include untuk yang <b>pasti</b>, extend untuk yang <b>mungkin</b>. Panah include menunjuk ke use case yang dibutuhkan, sedangkan panah extend menunjuk ke use case utama. Kalau masih bingung, balik lagi ke pertanyaan tadi: masih bisa selesai tanpa langkah ini atau tidak?</p>
+<p>Sekarang coba buka tugasmu dan cek panahnya satu per satu. Ada yang terbalik? Selamat, kamu menemukannya sebelum dosenmu! 😄</p>
+<p>Punya pertanyaan seputar UML? Kirim saja lewat <a href="https://siskaspace.com/kontak/">halaman Kontak</a>.</p></div><div class="tg"><span>UML</span><span>Use Case Diagram</span><span>PlantUML</span><span>Sistem Informasi</span><span>Tugas Kuliah</span></div></article><section class="rl"><h2>Tulisan lainnya</h2><ul><li><a href="https://siskaspace.com/blog/apakah-ai-akan-menggantikan-pekerjaan-manusia/">Apakah AI Akan Menggantikan Pekerjaan Manusia?</a><br><small>24 November 2026</small></li></ul></section></main>
+<footer class="ft"><div><span>© 2026 Portofolio Siska. Hak cipta dilindungi.</span><a href="https://siskaspace.com/#/privasi">Kebijakan Privasi</a></div></footer>
+</body></html>

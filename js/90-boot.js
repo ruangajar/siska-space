@@ -23,6 +23,7 @@ async function boot() {
   if (S.boot) bootRefresh().then(() => prefetchPosts()).catch(() => { /* tetap pakai cache */ });
   if (I.unggah) await navigateTo('unggah', { token: I.unggah });
   else if (I.status) await navigateTo('status', { kode: I.status });
+  else if (I.page && I.page !== 'beranda' && ROUTES[I.page] && PUB_PAGES.indexOf(I.page) >= 0) await navigateTo(I.page);   // tautan dalam, mis. situs/#/publikasi
   else await navigateTo('beranda');
   hideOverlay();
   if (!S.boot) bootRefresh().catch(() => { /* abaikan */ });   // kegagalan pemuatan awal sudah tampil di halaman

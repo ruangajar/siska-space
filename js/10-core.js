@@ -508,7 +508,7 @@ function blogCard(b) {
     ${b.gambar_sampul ? `<img src="${imgUrl(b.gambar_sampul, 800)}" alt="${esc(b.alt_gambar || b.judul)}" class="w-full h-40 object-cover" loading="lazy" referrerpolicy="no-referrer">` : ''}
     <div class="p-5 flex-1 flex flex-col gap-3">
       <div class="flex justify-between text-xs text-muted"><span class="text-accent font-display font-bold uppercase">${esc((b.tag || '').split(',')[0] || 'Tulisan')}</span><span>${fmtTgl(b.tanggal_terbit)} \u2022 ${b.menit} mnt baca</span></div>
-      <h3 class="font-display font-bold text-lg leading-snug hover:text-accent">${esc(b.judul)}</h3>
+      <h3 class="font-display font-bold text-lg leading-snug hover:text-accent"><a href="blog/${esc(b.slug)}/" onclick="event.preventDefault()">${esc(b.judul)}</a></h3>
       <p class="text-sm text-muted line-clamp-3">${esc(b.ringkasan || '')}</p>
     </div></article>`;
 }

@@ -8,6 +8,12 @@
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <meta name="description" content="Portofolio Siska: rekam jejak publikasi, penelitian, pengabdian, pelatihan, toko karya, dan blog.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Portofolio Siska">
+  <meta property="og:title" content="Portofolio Siska">
+  <meta property="og:description" content="Portofolio Siska: rekam jejak publikasi, penelitian, pengabdian, pelatihan, toko karya, dan blog.">
+  <meta property="og:image" content="assets/apple-touch-icon.png">
+  <meta name="twitter:card" content="summary">
 
   <!-- Font: Plus Jakarta Sans (judul/metrik) + Inter (isi) + Material Symbols (ikon) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -135,7 +141,7 @@
 
   <script>
     // Parameter alamat (?u=kode unggah, ?s=kode status) dibaca di sini; di versi lama dikirim oleh server.
-    (function () { var q = new URLSearchParams(location.search); window.__INIT = { unggah: q.get('u'), status: q.get('s') }; })();
+    (function () { var q = new URLSearchParams(location.search); var h = (location.hash.match(/^#\/([a-z-]+)$/) || [])[1]; window.__INIT = { unggah: q.get('u'), status: q.get('s'), page: h || '' }; })();
   </script>
     <script src="js/config.js"></script>
   <script src="js/00-trap.js"></script>

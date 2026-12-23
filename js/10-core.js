@@ -325,13 +325,14 @@ function renderFooter() {
         ${idx.length ? idx.map(x => `<a class="flex items-center justify-between text-sm text-muted hover:text-accent" href="${esc(safeUrl(x[1]))}" target="_blank" rel="noopener noreferrer">${x[0]} ${icon('north_east')}</a>`).join('') : '<p class="text-sm text-muted">Tautan diatur di Panel Admin.</p>'}
       </div>
       <div class="space-y-2"><h4 class="font-display font-bold text-sm">Halaman</h4>
-        <a class="block text-sm text-muted hover:text-accent cursor-pointer" onclick="navigateTo('tentang')">Tentang</a>
+        <a class="block text-sm text-muted hover:text-accent cursor-pointer" href="tentang/" onclick="navigateTo('tentang');return false">Tentang</a>
         <a class="block text-sm text-muted hover:text-accent cursor-pointer" onclick="navigateTo('pengajaran')">Pengajaran</a>
         <a class="block text-sm text-muted hover:text-accent cursor-pointer" onclick="navigateTo('pembicara')">Pembicara</a>
         <a class="block text-sm text-muted hover:text-accent cursor-pointer" onclick="navigateTo('penghargaan')">Sertifikasi & Penghargaan</a>
         <a class="block text-sm text-muted hover:text-accent cursor-pointer" onclick="navigateTo('portofolio')">Portofolio Digital</a>
-        <a class="block text-sm text-muted hover:text-accent cursor-pointer" onclick="navigateTo('kontak')">Kontak</a>
-        <a class="block text-sm text-muted hover:text-accent cursor-pointer" onclick="navigateTo('privasi')">Kebijakan Privasi</a>
+        <a class="block text-sm text-muted hover:text-accent cursor-pointer" href="blog/" onclick="navigateTo('blog');return false">Blog</a>
+        <a class="block text-sm text-muted hover:text-accent cursor-pointer" href="kontak/" onclick="navigateTo('kontak');return false">Kontak</a>
+        <a class="block text-sm text-muted hover:text-accent cursor-pointer" href="kebijakan-privasi/" onclick="navigateTo('privasi');return false">Kebijakan Privasi</a>
         <a class="block text-sm text-muted hover:text-accent cursor-pointer" onclick="openUploadCode()">Unggah Sertifikat</a>
       </div>
     </div>

@@ -58,7 +58,7 @@ const CRUD = {
     rowAct: id => `<button class="btn btn-ghost btn-sm" onclick="navigateTo('baca',{id:'${id}'})">${icon('auto_stories')}</button>`
   },
   Blog: {
-    nav: 'admin-blog', title: 'Blog', extra: `<button class="btn btn-ghost" onclick="syncBlogSeo(this)" title="Buat ulang halaman artikel, sitemap, dan robots.txt di situs">${icon('travel_explore')} Sinkron ke Google</button> `, cols: [['tanggal_terbit', 'Terbit', 'tgl'], ['judul', 'Judul'], ['tag', 'Tag'], ['status', 'Status', 'st']],
+    nav: 'admin-blog', title: 'Blog', extra: `<button class="btn btn-ghost" onclick="syncBlogSeo(this)" title="Buat ulang halaman artikel, Tentang, Kontak, Kebijakan Privasi, dan sitemap di situs">${icon('travel_explore')} Sinkron ke Google</button> `, cols: [['tanggal_terbit', 'Terbit', 'tgl'], ['judul', 'Judul'], ['tag', 'Tag'], ['status', 'Status', 'st']],
     fields: [{ k: 'judul', l: 'Judul tulisan', req: 1 }, { k: 'ringkasan', l: 'Ringkasan / meta description (±150 karakter)', t: 'textarea', help: 'Dipakai sebagai deskripsi di mesin pencari dan kartu blog.' }, { k: 'gambar_sampul', l: 'Gambar sampul', t: 'image', folder: 'blog' }, { k: 'alt_gambar', l: 'Teks alternatif gambar (SEO & aksesibilitas)' }, { k: 'tag', l: 'Tag (pisahkan koma)' }, { k: 'meta_title', l: 'Judul SEO (opsional, ±60 karakter)' }, { k: 'status', l: 'Status', t: 'select', o: ['Draf', 'Terbit'] }, { k: 'isi_html', l: 'Isi tulisan', t: 'html' }]
   },
   Web_Saya: {
@@ -431,7 +431,7 @@ async function syncBlogSeo(btn) {
     const r = await call('adminSyncBlog', S.token);
     busy(btn, false);
     if (r.dilewati) return modal(`${mHead('Sinkron SEO belum aktif')}<div class="p-5 space-y-3 text-sm"><p>Agar tiap artikel menjadi halaman yang bisa diindeks Google, backend perlu izin menulis ke repo GitHub situs. Isi dua <b>Script Properties</b> di Apps Script (Project Settings → Script properties):</p><p><code>GITHUB_TOKEN</code> = token GitHub (izin Contents: Read and write)<br><code>GITHUB_REPO</code> = pemilik/nama-repo, mis. <code>ruangajar/siska-space</code></p><p>Panduan langkah demi langkah ada di berkas PANDUAN-SEO-BLOG.md.</p><div class="flex justify-end"><button class="btn btn-lime" onclick="closeModal()">Mengerti</button></div></div>`);
-    toast('Sinkron selesai', r.artikel + ' artikel terbit • ' + (r.baru + r.diperbarui) + ' berkas dikirim, ' + r.sama + ' sudah terbaru, ' + r.dihapus + ' dihapus. Sitemap: ' + r.alamat, 'ok');
+    toast('Sinkron selesai', r.artikel + ' artikel terbit • ' + (r.baru + r.diperbarui) + ' berkas dikirim, ' + r.sama + ' sudah terbaru, ' + r.dihapus + ' dihapus. Sitemap: ' + r.alamat + ((r.tidakDitimpa || []).length ? ' Tidak ditimpa karena berkas buatan sendiri: ' + r.tidakDitimpa.join(', ') : ''), 'ok');
   } catch (e) { busy(btn, false); toast('Gagal menyinkronkan', e.message, 'bad'); }
 }
 async function crudDel(sheet, id) {

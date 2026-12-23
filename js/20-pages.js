@@ -452,20 +452,38 @@ ROUTES.kontak = async params => {
 };
 
 
+const PRIVASI_TXT = {
+  id: `<p>Halaman ini menjelaskan data apa yang dikumpulkan situs ini dan bagaimana data tersebut digunakan.</p>
+<h2>Data yang dikumpulkan</h2>
+<ul><li><b>Formulir kontak</b>: nama, email, instansi (bila diisi), keperluan, dan isi pesan, untuk membalas pesan Anda.</li><li><b>Pesanan</b>: nama dan email pembeli, untuk memproses pesanan dan mengirim akses buku.</li><li><b>Bukti pembayaran</b>: hanya untuk verifikasi pembayaran oleh pemilik situs.</li><li><b>Sertifikat yang diunggah</b>: beserta nama pengunggah dan pemilik sertifikat, untuk didokumentasikan sebagai rekam jejak dan, bila disetujui, ditampilkan di situs.</li></ul>
+<h2>Penggunaan dan penyimpanan</h2>
+<p>Data disimpan di layanan Google (Sheets, Drive, dan Gmail) milik pemilik situs dan tidak dijual. Berkas privat tidak ditampilkan kepada publik.</p>
+<h2>Penyimpanan di browser</h2>
+<p>Situs menyimpan pilihan tema, pilihan bahasa, dan salinan data publik di browser Anda agar halaman lebih cepat dibuka. Anda dapat menghapusnya lewat pengaturan browser.</p>
+<h2>Layanan pihak ketiga</h2>
+<p>Situs ini dihosting di GitHub Pages dan memuat font, gambar, atau video dari layanan seperti Google dan YouTube. Layanan tersebut dapat menerima data teknis, misalnya alamat IP dan jenis browser, sesuai kebijakan privasi masing-masing.</p>
+<h2>Iklan dan cookie</h2>
+<p>Halaman blog dapat menampilkan iklan dari Google AdSense. Vendor pihak ketiga, termasuk Google, menggunakan cookie untuk menayangkan iklan berdasarkan kunjungan Anda sebelumnya ke situs ini atau situs lain. Anda dapat menonaktifkan iklan yang dipersonalisasi di <a href="https://adssettings.google.com" rel="noopener">Setelan Iklan Google</a>, dan mempelajari <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">cara Google menggunakan data dari situs yang memakai layanannya</a>.</p>
+<h2>Hak Anda</h2>
+<p>Anda dapat meminta melihat, memperbaiki, atau menghapus data Anda dengan menghubungi pemilik situs melalui <a href="{KONTAK}">halaman Kontak</a>.</p>`,
+  en: `<p>This page explains what data this site collects and how it is used.</p>
+<h2>Data collected</h2>
+<ul><li><b>Contact form</b>: name, email, institution (if provided), purpose, and message, used to reply to you.</li><li><b>Orders</b>: buyer name and email, used to process orders and deliver book access.</li><li><b>Proof of payment</b>: used only by the site owner to verify payment.</li><li><b>Uploaded certificates</b>: with the names of the uploader and the certificate holder, kept as a record of activities and, if approved, shown on the site.</li></ul>
+<h2>Use and storage</h2>
+<p>Data is stored in Google services (Sheets, Drive, and Gmail) owned by the site owner and is not sold. Private files are not shown to the public.</p>
+<h2>Browser storage</h2>
+<p>The site stores your theme choice, language choice, and a copy of public data in your browser so pages open faster. You can clear it in your browser settings.</p>
+<h2>Third-party services</h2>
+<p>This site is hosted on GitHub Pages and loads fonts, images, or videos from services such as Google and YouTube. These services may receive technical data, such as your IP address and browser type, under their own privacy policies.</p>
+<h2>Ads and cookies</h2>
+<p>Blog pages may show ads from Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this site or other sites. You can turn off personalised ads in <a href="https://adssettings.google.com" rel="noopener">Google Ads Settings</a> and learn <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses data from sites that use its services</a>.</p>
+<h2>Your rights</h2>
+<p>You may ask to see, correct, or delete your data by contacting the site owner through the <a href="{KONTAK}">Contact page</a>.</p>`
+};
 ROUTES.privasi = async () => ({
   title: 'Kebijakan Privasi',
   html: `<section class="py-14"><div class="max-w-3xl mx-auto px-5">${kicker('Legal')}<h1 class="font-display font-extrabold text-hero-m mt-1 mb-6">Kebijakan Privasi</h1>
-  <div class="prose">
-    <p>Halaman ini menjelaskan data apa yang dikumpulkan situs ini dan bagaimana data tersebut digunakan.</p>
-    <h2>Data yang dikumpulkan</h2>
-    <ul><li><b>Email dan nama pembeli</b> \u2014 untuk memproses pesanan dan mengirim akses buku.</li><li><b>Bukti pembayaran</b> \u2014 hanya untuk verifikasi transfer oleh pemilik situs.</li><li><b>Sertifikat yang diunggah</b> \u2014 beserta nama pengunggah dan pemilik sertifikat, untuk didokumentasikan sebagai rekam jejak dan, bila disetujui, ditampilkan di situs.</li></ul>
-    <h2>Penggunaan & penyimpanan</h2>
-    <p>Data disimpan di layanan Google (Sheets dan Drive) milik pemilik situs dan tidak dijual atau dibagikan kepada pihak ketiga. Berkas privat tidak dapat diakses publik.</p>
-    <h2>Iklan & pihak ketiga</h2>
-    <p>Situs dapat menampilkan iklan pihak ketiga (misalnya Google AdSense) yang dapat memakai cookie untuk menampilkan iklan yang relevan. Anda dapat mengatur preferensi iklan melalui pengaturan akun Google Anda.</p>
-    <h2>Hak Anda</h2>
-    <p>Anda dapat meminta penghapusan data pesanan atau sertifikat Anda dengan menghubungi pemilik situs melalui halaman Kontak.</p>
-  </div></div></section>`
+  <div class="prose">${PRIVASI_TXT[LANG === 'en' ? 'en' : 'id'].replace('href="{KONTAK}"', `href="kontak/" onclick="navigateTo('kontak');return false"`)}</div></div></section>`
 });
 
 // \u2500\u2500 Unggah sertifikat lewat link \u2500\u2500

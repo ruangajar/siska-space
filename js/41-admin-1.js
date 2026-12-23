@@ -58,8 +58,8 @@ const CRUD = {
     rowAct: id => `<button class="btn btn-ghost btn-sm" onclick="navigateTo('baca',{id:'${id}'})">${icon('auto_stories')}</button>`
   },
   Blog: {
-    nav: 'admin-blog', title: 'Blog', extra: `<button class="btn btn-ghost" onclick="syncBlogSeo(this)" title="Buat ulang halaman artikel, Tentang, Kontak, Kebijakan Privasi, dan sitemap di situs">${icon('travel_explore')} Sinkron ke Google</button> `, cols: [['tanggal_terbit', 'Terbit', 'tgl'], ['judul', 'Judul'], ['tag', 'Tag'], ['status', 'Status', 'st']],
-    fields: [{ k: 'judul', l: 'Judul tulisan', req: 1 }, { k: 'ringkasan', l: 'Ringkasan / meta description (±150 karakter)', t: 'textarea', help: 'Dipakai sebagai deskripsi di mesin pencari dan kartu blog.' }, { k: 'gambar_sampul', l: 'Gambar sampul', t: 'image', folder: 'blog' }, { k: 'alt_gambar', l: 'Teks alternatif gambar (SEO & aksesibilitas)' }, { k: 'tag', l: 'Tag (pisahkan koma)' }, { k: 'meta_title', l: 'Judul SEO (opsional, ±60 karakter)' }, { k: 'status', l: 'Status', t: 'select', o: ['Draf', 'Terbit'] }, { k: 'isi_html', l: 'Isi tulisan', t: 'html' }]
+    nav: 'admin-blog', title: 'Blog', extra: `<button class="btn btn-ghost" onclick="jadwalBlog()">${icon('schedule')} Jadwalkan draf</button> <button class="btn btn-ghost" onclick="syncBlogSeo(this)" title="Buat ulang halaman artikel, Tentang, Kontak, Kebijakan Privasi, dan sitemap di situs">${icon('travel_explore')} Sinkron ke Google</button> `, cols: [['tanggal_terbit', 'Terbit', 'terbit'], ['judul', 'Judul'], ['tag', 'Tag'], ['status', 'Status', 'st']],
+    fields: [{ k: 'judul', l: 'Judul tulisan', req: 1 }, { k: 'ringkasan', l: 'Ringkasan / meta description (±150 karakter)', t: 'textarea', help: 'Dipakai sebagai deskripsi di mesin pencari dan kartu blog.' }, { k: 'gambar_sampul', l: 'Gambar sampul', t: 'image', folder: 'blog' }, { k: 'alt_gambar', l: 'Teks alternatif gambar (SEO & aksesibilitas)' }, { k: 'tag', l: 'Tag (pisahkan koma)' }, { k: 'meta_title', l: 'Judul SEO (opsional, ±60 karakter)' }, { k: 'status', l: 'Status', t: 'select', o: ['Draf', 'Terjadwal', 'Terbit'] }, { k: 'jadwal_terbit', l: 'Jadwal terbit (WIB)', t: 'datetime', help: 'Hanya dipakai bila statusnya Terjadwal. Tulisan terbit sendiri paling lambat sekitar 30 menit setelah jam ini.' }, { k: 'isi_html', l: 'Isi tulisan', t: 'html' }]
   },
   Web_Saya: {
     nav: 'admin-websaya', title: 'Portofolio Digital (web & aplikasi Android)', cols: [['urutan', '#'], ['nama', 'Nama'], ['jenis', 'Jenis'], ['tahun', 'Tahun'], ['aktif', 'Aktif', 'bool']],
@@ -82,6 +82,7 @@ function fieldHtml(f, v) {
   if (f.t === 'bool') return `<label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" ${n} ${(v === 'ya' || v === true || v === 'TRUE') ? 'checked' : ''} style="accent-color:#BEF500;width:18px;height:18px"> ${esc(f.l)}</label>`;
   if (f.t === 'select') return `<div>${lbl}<select class="fld" ${n}>${f.o.map(o => `<option ${String(v) === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>${help}</div>`;
   if (f.t === 'textarea') return `<div>${lbl}<textarea class="fld" ${n} rows="${f.rows || 3}">${esc(v)}</textarea>${help}</div>`;
+  if (f.t === 'datetime') return `<div>${lbl}<input class="fld" type="datetime-local" ${n} value="${esc(String(v).substring(0, 16))}">${help}</div>`;
   if (f.t === 'number') return `<div>${lbl}<input class="fld" type="number" ${n} value="${esc(v)}" step="any">${help}</div>`;
   if (f.t === 'image') return `<div>${lbl}<input type="hidden" ${n} value="${esc(v)}"><div class="flex items-center gap-3"><img class="w-16 h-16 object-cover rounded border border-line bg-card2" data-prev="${f.k}" ${v ? `src="${imgUrl(v, 200)}"` : 'style="visibility:hidden"'} alt="" referrerpolicy="no-referrer"><label class="btn btn-ghost btn-sm cursor-pointer">${icon('upload')} Pilih gambar<input type="file" accept="image/*" class="hp" data-up="${f.k}" data-folder="${f.folder || 'cover'}"></label></div>${help}</div>`;
   if (f.t === 'html') return edField(f, v, lbl, n);
@@ -372,9 +373,10 @@ function bindImageUploads(root) {
     } catch (er) { toast('Gagal', er.message, 'bad'); }
   }));
 }
-function cell(v, type) {
+function cell(v, type, r) {
+  if (type === 'terbit') return r && r.status === 'Terjadwal' ? `<span class="text-muted">${fmtTgl(r.jadwal_terbit)}<br>${esc(String(r.jadwal_terbit || '').substring(11, 16).replace(':', '.'))} WIB</span>` : fmtTgl(v);
   if (type === 'bool') return (v === 'ya' || v === true) ? '<span class="tag tag-ok">Ya</span>' : '<span class="tag tag-mute">Tidak</span>';
-  if (type === 'st') return '<span class="tag ' + (v === 'Terbit' ? 'tag-ok' : 'tag-warn') + '">' + esc(v || 'Draf') + '</span>';
+  if (type === 'st') return '<span class="tag ' + (v === 'Terbit' ? 'tag-ok' : v === 'Terjadwal' ? '' : 'tag-warn') + '" style="white-space:nowrap' + (v === 'Terjadwal' ? ';background:#BEF500;color:#0a0a0a;border-color:#BEF500' : '') + '">' + esc(v || 'Draf') + '</span>';
   if (type === 'rp') return Number(v) > 0 ? fmtRp(v) : 'Gratis';
   if (type === 'tgl') return fmtTgl(v);
   if (type === 'img') return v ? `<img src="${imgUrl(v, 120)}" alt="" class="w-12 h-12 object-cover rounded border border-line" loading="lazy" referrerpolicy="no-referrer">` : '';
@@ -394,7 +396,7 @@ function crudRoute(sheet) {
     const raw = await acall('adminList', S.token, sheet);
     const rows = cfg.sort ? raw.slice().sort(cfg.sort) : sortRows(raw);
     CRUDROWS[sheet] = rows;
-    const body = rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr>${cfg.cols.map(c => `<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(r => `<tr>${cfg.cols.map(c => `<td>${cell(r[c[0]], c[2])}</td>`).join('')}<td class="whitespace-nowrap text-right">${cfg.rowAct ? cfg.rowAct(r.id) + ' ' : ''}<button class="btn btn-ghost btn-sm" onclick="crudOpen('${sheet}','${r.id}')">${icon('edit')}</button> <button class="btn btn-danger btn-sm" onclick="crudDel('${sheet}','${r.id}')">${icon('delete')}</button></td></tr>`).join('')}</tbody></table></div>` : empty('Belum ada data', 'Klik "Tambah" untuk memulai.');
+    const body = rows.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr>${cfg.cols.map(c => `<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(r => `<tr>${cfg.cols.map(c => `<td>${cell(r[c[0]], c[2], r)}</td>`).join('')}<td class="whitespace-nowrap text-right">${cfg.rowAct ? cfg.rowAct(r.id) + ' ' : ''}<button class="btn btn-ghost btn-sm" onclick="crudOpen('${sheet}','${r.id}')">${icon('edit')}</button> <button class="btn btn-danger btn-sm" onclick="crudDel('${sheet}','${r.id}')">${icon('delete')}</button></td></tr>`).join('')}</tbody></table></div>` : empty('Belum ada data', 'Klik "Tambah" untuk memulai.');
     return { title: cfg.title, html: adminShell(cfg.nav, cfg.title, body, `${cfg.extra || ''}<button class="btn btn-lime" onclick="crudOpen('${sheet}')">${icon('add')} Tambah</button>`) };
   };
 }
@@ -422,6 +424,50 @@ function crudOpen(sheet, id) {
       closeModal(); toast('Tersimpan', sk || 'Data berhasil disimpan.', sk && /gagal/.test(sk) ? 'warn' : 'ok'); navigateTo(S.page, S.params, { silent: true });
     }
     catch (er) { busy(b, false); toast('Gagal', er.message, 'bad'); }
+  };
+}
+/** Jadwalkan banyak draf sekaligus: satu tulisan per hari, tanggal tiap tulisan tetap bisa diubah */
+function jadwalBlog() {
+  const draf = (CRUDROWS.Blog || []).filter(r => r.status !== 'Terbit')
+    .sort((a, b) => String(a.jadwal_terbit || '9').localeCompare(String(b.jadwal_terbit || '9')) || String(a.dibuat || '').localeCompare(String(b.dibuat || '')));
+  if (!draf.length) return toast('Tidak ada draf', 'Semua tulisan sudah terbit.', 'warn');
+  const p2 = n => ('0' + n).slice(-2), iso = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  const besok = new Date(); besok.setDate(besok.getDate() + 1);
+  modal(`${mHead('Jadwalkan draf')}<form id="jdwForm" class="p-5 space-y-4">
+    <p class="text-sm text-soft">Tulisan yang dicentang akan terbit sendiri sesuai tanggalnya. Urutannya mengikuti waktu tulisan dibuat, dari yang paling lama.</p>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><div><label class="lbl">Mulai tanggal</label><input class="fld" type="date" name="mulai" value="${iso(besok)}"></div>
+      <div><label class="lbl">Jam (WIB)</label><input class="fld" type="time" name="jam" value="07:00"></div>
+      <div><label class="lbl">Jarak</label><select class="fld" name="jarak"><option value="1">Setiap hari</option><option value="2">2 hari sekali</option><option value="3">3 hari sekali</option><option value="7">Seminggu sekali</option></select></div></div>
+    <div class="space-y-2">${draf.map(r => `<div class="flex flex-wrap items-center gap-3 border border-line rounded-lg p-3" data-id="${esc(r.id)}"><label class="flex items-center gap-3 cursor-pointer" style="flex:1 1 260px"><input type="checkbox" checked style="accent-color:#BEF500;width:18px;height:18px;flex:none"><span class="text-sm">${esc(r.judul)}</span></label><input class="fld" type="datetime-local" style="width:auto" aria-label="Jadwal terbit" value="${esc(String(r.jadwal_terbit || '').substring(0, 16))}"></div>`).join('')}</div>
+    <div class="flex justify-end gap-2 pt-2"><button type="button" class="btn btn-ghost" onclick="closeModal()">Batal</button><button class="btn btn-lime" type="submit">Simpan jadwal</button></div></form>`, 'wide');
+  const f = $('#jdwForm'), baris = $$('[data-id]', f);
+  const isi = () => {
+    if (!f.mulai.value || !f.jam.value) return;
+    const [y, m, d] = f.mulai.value.split('-').map(Number); let n = 0;
+    baris.forEach(b => {
+      const c = $('input[type=checkbox]', b), t = $('input[type=datetime-local]', b);
+      t.disabled = !c.checked;
+      if (c.checked) { const w = iso(new Date(y, m - 1, d + n++ * Number(f.jarak.value))) + 'T' + f.jam.value; if (!t.dataset.manual) t.value = w; }
+    });
+  };
+  if (!draf.every(r => r.status === 'Terjadwal')) isi();
+  [f.mulai, f.jam, f.jarak].forEach(e => e.addEventListener('change', () => { baris.forEach(b => { delete $('input[type=datetime-local]', b).dataset.manual; }); isi(); }));
+  baris.forEach(b => { $('input[type=checkbox]', b).addEventListener('change', isi); $('input[type=datetime-local]', b).addEventListener('change', e => { e.target.dataset.manual = '1'; }); });
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const items = baris.filter(b => $('input[type=checkbox]', b).checked).map(b => ({ id: b.dataset.id, jadwal: $('input[type=datetime-local]', b).value }));
+    if (!items.length) return toast('Belum ada yang dipilih', 'Centang minimal satu tulisan.', 'warn');
+    if (items.some(x => !x.jadwal)) return toast('Belum lengkap', 'Isi tanggal terbit setiap tulisan yang dicentang.', 'warn');
+    const b = $('button[type=submit]', f); busy(b, true, 'Menyimpan…');
+    try {
+      const out = await call('adminJadwalBlog', S.token, items);
+      admPatch('Blog', list => out.forEach(o => { const r = list.find(x => x.id === o.id); if (r) Object.assign(r, { status: 'Terjadwal', jadwal_terbit: o.jadwal, tanggal_terbit: '' }); }));
+      admDrop('getAdminDashboard');
+      closeModal(); toast('Jadwal tersimpan', out.length + ' tulisan akan terbit otomatis.', 'ok'); navigateTo(S.page, S.params, { silent: true });
+    } catch (er) {
+      busy(b, false);
+      toast('Gagal', /tidak dikenal/i.test(er.message) ? 'Kode.gs terbaru belum aktif. Di Apps Script: Deploy → Manage deployments → Edit → New version → Deploy.' : er.message, 'bad');
+    }
   };
 }
 /** Kirim halaman artikel statis (SEO) ke GitHub Pages: dijalankan otomatis saat artikel disimpan; tombol ini untuk sinkron manual */

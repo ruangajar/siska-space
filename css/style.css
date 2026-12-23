@@ -175,8 +175,6 @@ textarea.fld { resize: vertical; min-height: 96px; }
 .nav-pop-i:hover { background: var(--card2); color: var(--text); }
 .nav-pop-i.active { background: #BEF500; color: #151F00; }
 #mainNav .nav-link { padding: .4rem .6rem; }
-@media (max-width: 1535px) { #mainNav .nav-link { font-size: .8125rem; padding: .4rem .5rem; } }
-@media (max-width: 1439px) { #mainNav .nav-link { padding: .4rem .42rem; letter-spacing: 0; } }
 
 /* -- Pengajaran: kartu materi & pemutar -- */
 .mthumb { position: relative; aspect-ratio: 16 / 9; background: var(--card2); overflow: hidden; border-bottom: 1px solid var(--border); }
@@ -218,6 +216,9 @@ textarea.fld { resize: vertical; min-height: 96px; }
 
 /* header: tombol akun ringkas di layar < 1536px agar menu 8 item + bahasa tetap muat */
 .site-header .btn { white-space: nowrap; }
-@media (max-width: 1535px) { #authSlot .auth-lbl { display: none; } #authSlot .btn { padding: .42rem .55rem; } }
+#authSlot .auth-lbl { display: none; } #authSlot .btn { padding: .42rem .55rem; }
 #brandLink { flex-shrink: 0; }
-@media (max-width: 1535px) { #brandLink .brand-txt { font-size: 1.05rem; } }
+#brandLink .brand-txt { font-size: 1.05rem; }
+/* wadah header maksimal 1280px, jadi menu dibuat ringkas di semua lebar layar */
+#mainNav { gap: 0; } #mainNav .nav-link { font-size: .78rem; padding: .4rem .34rem; letter-spacing: 0; }
+@media (min-width: 1280px) { .site-header > div { padding-left: 20px; padding-right: 20px; } }
